@@ -36,6 +36,18 @@ const feedbackApi = {
     const response = await api.delete(`/feedback/${id}`);
     return response.data;
   },
+
+  // Admin: create an approved review directly (e.g. a Google review)
+  createFeedbackAdmin: async (data) => {
+    const response = await api.post("/feedback/admin", data);
+    return response.data;
+  },
+
+  // Public: homepage counts (google review count + avg rating)
+  getStats: async () => {
+    const response = await api.get("/feedback/stats");
+    return response.data;
+  },
 };
 
 export default feedbackApi;
