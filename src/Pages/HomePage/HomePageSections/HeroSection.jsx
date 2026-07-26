@@ -18,7 +18,8 @@ import AppointmentModal, {
   BOOKING_PRESET,
   MOBILE_VET_PRESET,
 } from "../../../Components/AppointmentModal/AppointmentModal";
-import { reviewCountLabel } from "./googleReviews";
+import { QRCodeSVG } from "qrcode.react";
+import { reviewCountLabel, HERO_QR_URL } from "./googleReviews";
 
 const contentVariants = {
   hidden: {},
@@ -151,7 +152,18 @@ const HeroSection = () => {
         </motion.div>
 
         {/* Transparent spacer — right bg shows through */}
-        <div className="hero-right-col" />
+        <div className="hero-right-col">
+          <a
+            className="hero-qr"
+            href={HERO_QR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Scan or open to review us on Google"
+          >
+            <QRCodeSVG value={HERO_QR_URL} size={72} bgColor="transparent" />
+            <span className="hero-qr-caption">Scan to review us</span>
+          </a>
+        </div>
       </div>
 
       <AppointmentModal

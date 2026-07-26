@@ -75,8 +75,30 @@
 
 /* Right spacer — transparent, pet photo shows through */
 .hero-right-col {
+    position: relative;
     width: 30%;
     flex-shrink: 0;
+}
+
+/* Desktop-only QR to Google reviews — anchored bottom-right of the spacer */
+.hero-qr {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1.25rem;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    background: rgba(255, 255, 255, 0.82);
+    border-radius: 10px;
+    text-decoration: none !important;
+}
+
+.hero-qr-caption {
+    font-family: var(--font-body);
+    font-size: 0.62rem;
+    color: var(--color-text-muted);
 }
 
 /* ── Typography ── */
@@ -232,6 +254,11 @@
     }
 
     .hero-right-col {
+        display: none;
+    }
+
+    /* A QR is useless on the phone you're holding — desktop only */
+    .hero-qr {
         display: none;
     }
 
