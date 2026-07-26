@@ -6,7 +6,6 @@ import {
   FaPaw, FaStar, FaRegStar, FaArrowLeft, FaArrowRight,
 } from "react-icons/fa";
 import feedbackApi from "../../../Services/api/feedbackApi";
-import { GOOGLE_REVIEWS } from "./googleReviews";
 import vetWithDogImg from "../../../assets/StatsSection/vet-with-dog.jpg";
 import "./StatsSection.css";
 
@@ -84,9 +83,7 @@ const Stars = ({ rating, size = 14 }) => {
 
 const StatsSection = () => {
   const reduced = useReducedMotion();
-  const [testimonials, setTestimonials] = useState(
-    GOOGLE_REVIEWS.length ? GOOGLE_REVIEWS : TESTIMONIALS
-  );
+  const [testimonials, setTestimonials] = useState(TESTIMONIALS);
   const [avgRating, setAvgRating] = useState(null);
   const [active, setActive] = useState(0);
   const [userTookControl, setUserTookControl] = useState(false);
@@ -107,6 +104,7 @@ const StatsSection = () => {
               author: fb.role ? `${fb.name}, ${fb.role}` : fb.name,
               text: fb.message,
               rating: fb.rating,
+              source: fb.source,
               photos: (fb.photos || []).map(toPhotoUrl).filter(Boolean),
             }))
           );
@@ -254,7 +252,7 @@ const StatsSection = () => {
                 </div>
                 <div className="ts-note-body">
                   <Stars rating={featured?.rating} />
-                  {featured?.source === "Google" && (
+                  {featured?.source === "google" && (
                     <span className="ts-source" aria-label="Review from Google">via Google</span>
                   )}
                   <blockquote className="ts-quote">{featured?.text}</blockquote>

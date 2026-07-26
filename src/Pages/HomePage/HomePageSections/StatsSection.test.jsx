@@ -31,15 +31,6 @@ vi.mock("../../../Services/api/feedbackApi", () => ({
 
 vi.mock("../../../assets/StatsSection/vet-with-dog.jpg", () => ({ default: "vet.jpg" }));
 
-vi.mock("./googleReviews", () => ({
-  GOOGLE_REVIEWS: [
-    { id: "g1", author: "Test Reviewer", rating: 5, text: "Wonderful mobile vet visit.", source: "Google" },
-  ],
-  reviewCount: () => 11,
-  reviewCountLabel: () => "11+",
-  HERO_QR_URL: "https://example.com",
-}));
-
 import feedbackApi from "../../../Services/api/feedbackApi";
 import StatsSection from "./StatsSection";
 
@@ -68,10 +59,10 @@ describe("StatsSection (trust story band)", () => {
     expect(screen.getAllByLabelText("Rated 5 out of 5").length).toBeGreaterThanOrEqual(1);
   });
 
-  it("falls back to the curated Google reviews when the API rejects", async () => {
+  it("falls back to the hardcoded testimonials when the API rejects", async () => {
     feedbackApi.getFeedback.mockRejectedValue(new Error("boom"));
     render(<StatsSection />);
-    expect(await screen.findByText(/Wonderful mobile vet visit/i)).toBeInTheDocument();
+    expect(await screen.findByText(/John Corner, Melbourne/i)).toBeInTheDocument();
   });
 
   it("computes the live average rating from rated items only", async () => {
@@ -162,10 +153,12 @@ describe("StatsSection (trust story band)", () => {
     expect(document.querySelector('.ts-track[aria-hidden="true"]')).toBeNull();
   });
 
-  it("shows a curated Google review with source marker", async () => {
-    feedbackApi.getFeedback.mockResolvedValue({ data: [] });
+  it("badges a google-source review", async () => {
+    feedbackApi.getFeedback.mockResolvedValue({ data: [
+      { _id: "g1", name: "Nal Raj", rating: 5, message: "Great place, very helpful.", source: "google" },
+    ] });
     render(<StatsSection />);
-    expect(await screen.findByText(/Wonderful mobile vet visit/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Great place, very helpful/i)).toBeInTheDocument();
     expect(screen.getByText(/via Google/i)).toBeInTheDocument();
   });
 });
