@@ -57,4 +57,9 @@ describe("HeroSection", () => {
     expect(screen.getByText(/They Can't Speak/i)).toBeTruthy();
     expect(screen.getByText(/We Listen/i)).toBeTruthy();
   });
+
+  it("renders the new subheading copy", () => {
+    renderHero();
+    expect(screen.getByText(/all in one place for your pet/i)).toBeTruthy();
+  });
 });

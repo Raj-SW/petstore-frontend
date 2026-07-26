@@ -128,6 +128,14 @@
   font-size: 2.2rem; color: var(--color-accent-gold, #d99a2b);
 }
 .ts-note-body { min-width: 0; }
+.ts-source {
+  display: inline-block;
+  margin: 0.2rem 0 0.4rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  color: #4285f4;
+  font-weight: 600;
+}
 .ts-stars { display: inline-flex; gap: 2px; color: var(--color-accent-gold, #d99a2b); }
 .ts-star-empty { opacity: 0.35; }
 .ts-quote {

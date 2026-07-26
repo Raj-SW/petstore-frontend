@@ -75,6 +75,7 @@
 
 /* Right spacer — transparent, pet photo shows through */
 .hero-right-col {
+    position: relative;
     width: 30%;
     flex-shrink: 0;
 }
