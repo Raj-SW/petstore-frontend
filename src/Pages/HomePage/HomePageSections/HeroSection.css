@@ -80,27 +80,6 @@
     flex-shrink: 0;
 }
 
-/* Desktop-only QR to Google reviews — anchored bottom-right of the spacer */
-.hero-qr {
-    position: absolute;
-    right: 1.5rem;
-    bottom: 1.25rem;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.5rem;
-    background: rgba(255, 255, 255, 0.82);
-    border-radius: 10px;
-    text-decoration: none !important;
-}
-
-.hero-qr-caption {
-    font-family: var(--font-body);
-    font-size: 0.62rem;
-    color: var(--color-text-muted);
-}
-
 /* ── Typography ── */
 
 .hero-because {
@@ -176,39 +155,6 @@
     border: 2px solid var(--color-text-default);
 }
 
-/* ── Trust row ── */
-
-.hero-trust {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.25rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.hero-trust-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-body);
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: var(--color-text-default);
-}
-
-.hero-trust-item svg {
-    color: var(--color-accent-gold);
-    flex-shrink: 0;
-}
-
-.hero-trust-stars {
-    display: inline-flex;
-    gap: 0.1rem;
-    color: var(--color-accent-gold);
-}
-
 /* ── Responsive ── */
 
 @media (max-width: 1199px) {
@@ -257,11 +203,6 @@
         display: none;
     }
 
-    /* A QR is useless on the phone you're holding — desktop only */
-    .hero-qr {
-        display: none;
-    }
-
     .hero-headline {
         font-size: 2.6rem;
     }
@@ -277,14 +218,6 @@
     .hero-btn {
         padding: 0.68rem 0.6rem;
         font-size: 0.82rem;
-    }
-
-    .hero-trust {
-        gap: 0.4rem 0.9rem;
-    }
-
-    .hero-trust-item {
-        font-size: 0.76rem;
     }
 }
 

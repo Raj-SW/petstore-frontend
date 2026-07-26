@@ -62,12 +62,4 @@ describe("HeroSection", () => {
     renderHero();
     expect(screen.getByText(/all in one place for your pet/i)).toBeTruthy();
   });
-
-  it("renders the trust row items", () => {
-    renderHero();
-    expect(screen.getByText(/Licensed Veterinarian/i)).toBeTruthy();
-    expect(screen.getByText(/Pet Travel Specialists/i)).toBeTruthy();
-    expect(screen.getByText(/Trusted by Pet Owners Across Mauritius/i)).toBeTruthy();
-    expect(screen.getByText(/Google Reviews/i)).toBeTruthy();
-  });
 });
