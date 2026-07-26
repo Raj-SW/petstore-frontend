@@ -27,6 +27,25 @@
   color: #555;
 }
 
+.af-source-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.af-source-google {
+  background: #e8f0fe;
+  color: #1a73e8;
+}
+
+.af-source-organic {
+  background: #f0f0f0;
+  color: #666;
+}
+
 /* ── View modal ── */
 
 .af-view-modal {

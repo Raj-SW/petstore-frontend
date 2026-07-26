@@ -5,6 +5,7 @@ import {
   FiCheckCircle,
   FiClock,
   FiStar,
+  FiPlus,
 } from "react-icons/fi";
 import DataTable from "../../../Components/Admin/DataTable/DataTable";
 import ImageManager from "../../../Components/Admin/ImageManager/ImageManager";
@@ -28,6 +29,8 @@ const Stars = ({ rating, max = 5 }) => (
   </span>
 );
 
+const EMPTY_REVIEW = { name: "", role: "", rating: 5, message: "", source: "google" };
+
 const AdminFeedback = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,6 +38,11 @@ const AdminFeedback = () => {
   // Delete modal
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selected, setSelected] = useState(null);
+
+  // Add review modal
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [newReview, setNewReview] = useState(EMPTY_REVIEW);
+  const [savingReview, setSavingReview] = useState(false);
 
   // View modal
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -100,6 +108,40 @@ const AdminFeedback = () => {
     }
   };
 
+  const setReviewField = (k) => (e) => {
+    setNewReview((f) => ({ ...f, [k]: e.target.value }));
+  };
+
+  const openAddReview = () => {
+    setNewReview(EMPTY_REVIEW);
+    setAddModalOpen(true);
+  };
+
+  const submitReview = async () => {
+    if (!newReview.name.trim() || !newReview.message.trim() || !newReview.rating) {
+      addToast("Name, rating and message are required", "error");
+      return;
+    }
+    try {
+      setSavingReview(true);
+      await feedbackApi.createFeedbackAdmin({
+        name: newReview.name,
+        role: newReview.role,
+        rating: Number(newReview.rating),
+        message: newReview.message,
+        source: newReview.source,
+      });
+      addToast("Review added", "success");
+      setAddModalOpen(false);
+      setNewReview(EMPTY_REVIEW);
+      fetchFeedback();
+    } catch {
+      addToast("Failed to add review", "error");
+    } finally {
+      setSavingReview(false);
+    }
+  };
+
   const handleView = (item) => {
     setViewed(item);
     setEditPhotos(Array.isArray(item.photos) ? item.photos.map(toPhotoRef).filter((p) => p.url) : []);
@@ -151,6 +193,16 @@ const AdminFeedback = () => {
       ),
     },
     {
+      header: "Source",
+      accessor: "source",
+      sortable: false,
+      render: (value) => (
+        <span className={`af-source-badge ${value === "google" ? "af-source-google" : "af-source-organic"}`}>
+          {value === "google" ? "Google" : "Organic"}
+        </span>
+      ),
+    },
+    {
       header: "Photos",
       accessor: "photos",
       sortable: false,
@@ -197,6 +249,9 @@ const AdminFeedback = () => {
             Moderate customer feedback — approve to show in &ldquo;What Our Clients Say&rdquo;
           </p>
         </div>
+        <button className="at-btn-primary" onClick={openAddReview}>
+          <FiPlus /> Add review
+        </button>
       </div>
 
       {/* Stats strip */}
@@ -301,6 +356,93 @@ const AdminFeedback = () => {
                   disabled={savingPhotos}
                 >
                   {savingPhotos ? "Saving…" : "Save Photos"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Add review modal ── */}
+      <AnimatePresence>
+        {addModalOpen && (
+          <motion.div
+            className="admin-modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setAddModalOpen(false)}
+          >
+            <motion.div
+              className="admin-modal"
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3>Add review</h3>
+              <label className="af-field-label" htmlFor="af-new-name">Name</label>
+              <input
+                id="af-new-name"
+                className="es-input"
+                value={newReview.name}
+                onChange={setReviewField("name")}
+                placeholder="Reviewer name"
+              />
+              <label className="af-field-label" htmlFor="af-new-role">Role (optional)</label>
+              <input
+                id="af-new-role"
+                className="es-input"
+                value={newReview.role}
+                onChange={setReviewField("role")}
+                placeholder="e.g. Dog owner"
+              />
+              <div style={{ display: "flex", gap: "16px", alignItems: "center", marginTop: 8 }}>
+                <label className="af-field-label" style={{ margin: 0 }}>
+                  Rating
+                  <select
+                    className="es-input"
+                    style={{ width: 90, marginLeft: 8 }}
+                    value={newReview.rating}
+                    onChange={setReviewField("rating")}
+                  >
+                    {[5, 4, 3, 2, 1].map((n) => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="af-field-label" style={{ margin: 0 }}>
+                  Source
+                  <select
+                    className="es-input"
+                    style={{ marginLeft: 8 }}
+                    value={newReview.source}
+                    onChange={setReviewField("source")}
+                  >
+                    <option value="google">Google</option>
+                    <option value="organic">Organic</option>
+                  </select>
+                </label>
+              </div>
+              <label className="af-field-label" htmlFor="af-new-message">Message</label>
+              <textarea
+                id="af-new-message"
+                className="es-input es-textarea"
+                style={{ minHeight: 110 }}
+                value={newReview.message}
+                onChange={setReviewField("message")}
+                placeholder="What the reviewer said…"
+              />
+              <div className="admin-modal-actions">
+                <button
+                  className="at-btn-secondary"
+                  onClick={() => setAddModalOpen(false)}
+                  disabled={savingReview}
+                >
+                  Cancel
+                </button>
+                <button className="at-btn-primary" disabled={savingReview} onClick={submitReview}>
+                  {savingReview ? "Saving…" : "Save"}
                 </button>
               </div>
             </motion.div>
