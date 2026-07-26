@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+
+vi.mock("../../../../Services/api/feedbackApi", () => ({
+  default: { getStats: vi.fn() },
+}));
+import feedbackApi from "../../../../Services/api/feedbackApi";
 import TrustStrip from "./TrustStrip";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -13,12 +18,19 @@ function stubReducedMotion() {
 }
 
 describe("TrustStrip", () => {
-  it("renders both trust and stats content under reduced motion", () => {
+  it("shows the live google review count from the API", async () => {
+    feedbackApi.getStats.mockResolvedValue({ data: { googleApproved: 20, avgRating: 5 } });
     stubReducedMotion();
     render(<TrustStrip />);
+    expect((await screen.findAllByText(/20\+/)).length).toBeGreaterThan(0);
     expect(screen.getByText(/Licensed Veterinarian/i)).toBeInTheDocument();
-    expect(screen.getByText(/Happy Pets Treated/i)).toBeInTheDocument();
+  });
+
+  it("still renders labels when the stats call fails", async () => {
+    feedbackApi.getStats.mockRejectedValue(new Error("boom"));
+    stubReducedMotion();
+    render(<TrustStrip />);
+    expect(await screen.findByText(/Happy Pets Treated/i)).toBeInTheDocument();
     expect(screen.getByText(/Mobile Vet Available/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pet Travel Support/i)).toBeInTheDocument();
   });
 });

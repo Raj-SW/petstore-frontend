@@ -1,28 +1,16 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { FaStar, FaCheckCircle } from "react-icons/fa";
-import { reviewCountLabel } from "../googleReviews";
+import feedbackApi from "../../../../Services/api/feedbackApi";
 import "./TrustStrip.css";
 
 const ROTATE_MS = 4000;
 
-const TRUST = [
-  { key: "reviews", stars: true, label: `${reviewCountLabel()} Google Reviews` },
-  { key: "vet", label: "Licensed Veterinarian" },
-  { key: "travel", label: "Pet Travel Specialists" },
-  { key: "trusted", label: "Trusted by Pet Owners Across Mauritius" },
-];
+const FACES = ["trust", "stats"];
 
-const STATS = [
-  { key: "reviews", value: reviewCountLabel(), label: "Google Reviews" },
-  { key: "pets", value: "500+", label: "Happy Pets Treated" },
-  { key: "mobile", value: "24/7", label: "Mobile Vet Available" },
-  { key: "travel", value: "International", label: "Pet Travel Support" },
-];
-
-const TrustFace = () => (
+const TrustFace = ({ trust }) => (
   <div className="tstrip-face tstrip-trust">
-    {TRUST.map((t) => (
+    {trust.map((t) => (
       <span className="tstrip-badge" key={t.key}>
         {t.stars ? (
           <span className="tstrip-stars" aria-hidden="true">
@@ -37,9 +25,9 @@ const TrustFace = () => (
   </div>
 );
 
-const StatsFace = () => (
+const StatsFace = ({ stats }) => (
   <div className="tstrip-face tstrip-stats">
-    {STATS.map((s) => (
+    {stats.map((s) => (
       <span className="tstrip-stat" key={s.key}>
         <strong className="tstrip-stat-value">{s.value}</strong>
         <span className="tstrip-stat-label">{s.label}</span>
@@ -48,12 +36,22 @@ const StatsFace = () => (
   </div>
 );
 
-const FACES = ["trust", "stats"];
-
 const TrustStrip = () => {
   const reduced = useReducedMotion();
   const [face, setFace] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [countLabel, setCountLabel] = useState("20+"); // fallback until stats load
+
+  useEffect(() => {
+    let active = true;
+    feedbackApi.getStats()
+      .then((res) => {
+        const n = res?.data?.googleApproved;
+        if (active && Number.isFinite(n) && n > 0) setCountLabel(`${n}+`);
+      })
+      .catch(() => { /* keep fallback */ });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (reduced || paused) return undefined;
@@ -61,12 +59,26 @@ const TrustStrip = () => {
     return () => clearInterval(id);
   }, [reduced, paused]);
 
+  const TRUST = [
+    { key: "reviews", stars: true, label: `${countLabel} Google Reviews` },
+    { key: "vet", label: "Licensed Veterinarian" },
+    { key: "travel", label: "Pet Travel Specialists" },
+    { key: "trusted", label: "Trusted by Pet Owners Across Mauritius" },
+  ];
+
+  const STATS = [
+    { key: "reviews", value: countLabel, label: "Google Reviews" },
+    { key: "pets", value: "500+", label: "Happy Pets Treated" },
+    { key: "mobile", value: "24/7", label: "Mobile Vet Available" },
+    { key: "travel", value: "International", label: "Pet Travel Support" },
+  ];
+
   if (reduced) {
     return (
       <section className="tstrip" aria-label="Trust indicators">
         <div className="tstrip-inner tstrip-inner--static">
-          <TrustFace />
-          <StatsFace />
+          <TrustFace trust={TRUST} />
+          <StatsFace stats={STATS} />
         </div>
       </section>
     );
@@ -88,7 +100,7 @@ const TrustStrip = () => {
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
-          {FACES[face] === "trust" ? <TrustFace /> : <StatsFace />}
+          {FACES[face] === "trust" ? <TrustFace trust={TRUST} /> : <StatsFace stats={STATS} />}
         </motion.div>
       </AnimatePresence>
     </section>
