@@ -57,4 +57,17 @@ describe("HeroSection", () => {
     expect(screen.getByText(/They Can't Speak/i)).toBeTruthy();
     expect(screen.getByText(/We Listen/i)).toBeTruthy();
   });
+
+  it("renders the new subheading copy", () => {
+    renderHero();
+    expect(screen.getByText(/all in one place for your pet/i)).toBeTruthy();
+  });
+
+  it("renders the trust row items", () => {
+    renderHero();
+    expect(screen.getByText(/Licensed Veterinarian/i)).toBeTruthy();
+    expect(screen.getByText(/Pet Travel Specialists/i)).toBeTruthy();
+    expect(screen.getByText(/Trusted by Pet Owners Across Mauritius/i)).toBeTruthy();
+    expect(screen.getByText(/Google Reviews/i)).toBeTruthy();
+  });
 });

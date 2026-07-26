@@ -154,6 +154,39 @@
     border: 2px solid var(--color-text-default);
 }
 
+/* ── Trust row ── */
+
+.hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hero-trust-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--color-text-default);
+}
+
+.hero-trust-item svg {
+    color: var(--color-accent-gold);
+    flex-shrink: 0;
+}
+
+.hero-trust-stars {
+    display: inline-flex;
+    gap: 0.1rem;
+    color: var(--color-accent-gold);
+}
+
 /* ── Responsive ── */
 
 @media (max-width: 1199px) {
@@ -217,6 +250,14 @@
     .hero-btn {
         padding: 0.68rem 0.6rem;
         font-size: 0.82rem;
+    }
+
+    .hero-trust {
+        gap: 0.4rem 0.9rem;
+    }
+
+    .hero-trust-item {
+        font-size: 0.76rem;
     }
 }
 
