@@ -7,8 +7,8 @@ describe("googleReviews count", () => {
   });
 
   it("uses the override when set", () => {
-    expect(REVIEW_COUNT_OVERRIDE).toBe(11);
-    expect(reviewCount()).toBe(11);
-    expect(reviewCountLabel()).toBe("11+");
+    expect(REVIEW_COUNT_OVERRIDE).toBe(20);
+    expect(reviewCount()).toBe(20);
+    expect(reviewCountLabel()).toBe("20+");
   });
 });
