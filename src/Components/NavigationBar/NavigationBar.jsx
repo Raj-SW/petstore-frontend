@@ -21,8 +21,13 @@ import { useAuth } from "../../context/AuthContext";
 import AddToCart from "./AddToCart";
 import SignUpDropdown from "./Dropdowns/SignUpDropdown";
 import CurrencySelector from "../HelperComponents/CurrencySelector/CurrencySelector";
-import ServicesDropdown from "./Dropdowns/ServicesDropdown";
-import ClinicDropdown from "./Dropdowns/ClinicDropdown";
+import MegaMenu from "./Dropdowns/MegaMenu";
+import { CARE_MENU, TRAVEL_MENU, CLINIC_MENU } from "./Dropdowns/megaMenuConfig";
+import AppointmentModal, {
+  BOOKING_PRESET,
+  MOBILE_VET_PRESET,
+  TRAVEL_PRESET,
+} from "../AppointmentModal/AppointmentModal";
 import "./NavigationBar.css";
 
 // "Pet Travel" (Import & Export) is now its own top-level link, not part of Care.
@@ -56,7 +61,7 @@ const NAV_LINKS = [
   { label: "Home", href: "/home" },
   { label: "Care", href: "/services", dropdown: "services" },
   { label: "Shop", href: "/petshop" },
-  { label: "Pet Travel", href: "/import-export-service" },
+  { label: "Pet Travel", href: "/import-export-service", dropdown: "travel" },
   { label: "Pet Care Tips", href: "/pet-care-tips" },
   { label: "Our Clinic", href: "/about", dropdown: "clinic" },
   { label: "Contact", href: "/contact" },
@@ -72,6 +77,8 @@ const NavigationBar = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [clinicOpen, setClinicOpen] = useState(false);
+  const [travelOpen, setTravelOpen] = useState(false);
+  const [modalPreset, setModalPreset] = useState(null);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [mobileClinicOpen, setMobileClinicOpen] = useState(false);
 
@@ -79,6 +86,8 @@ const NavigationBar = () => {
   const userMenuRef = useRef(null);
   const servicesWrapRef = useRef(null);
   const clinicWrapRef = useRef(null);
+  const travelWrapRef = useRef(null);
+  const hoverTimer = useRef(null);
 
   // Esc closes all menus
   useEffect(() => {
@@ -88,11 +97,15 @@ const NavigationBar = () => {
         setUserMenuOpen(false);
         setServicesOpen(false);
         setClinicOpen(false);
+        setTravelOpen(false);
       }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // Clear any pending hover-open timer on unmount
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   // Click-outside closes user menu + Care/Our Clinic dropdowns
   useEffect(() => {
@@ -106,10 +119,13 @@ const NavigationBar = () => {
       if (clinicOpen && clinicWrapRef.current && !clinicWrapRef.current.contains(e.target)) {
         setClinicOpen(false);
       }
+      if (travelOpen && travelWrapRef.current && !travelWrapRef.current.contains(e.target)) {
+        setTravelOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [userMenuOpen, servicesOpen, clinicOpen]);
+  }, [userMenuOpen, servicesOpen, clinicOpen, travelOpen]);
 
   // Focus mobile menu when opened
   useEffect(() => {
@@ -150,6 +166,36 @@ const NavigationBar = () => {
     setServicesOpen(false);
   };
 
+  const MENU_SETTERS = {
+    care: setServicesOpen,
+    travel: setTravelOpen,
+    clinic: setClinicOpen,
+  };
+
+  const openMenu = (name) => {
+    Object.entries(MENU_SETTERS).forEach(([n, set]) => set(n === name));
+  };
+
+  const closeAllMenus = () => Object.values(MENU_SETTERS).forEach((set) => set(false));
+
+  const handleMenuEnter = (name) => () => {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => openMenu(name), 150);
+  };
+
+  const handleMenuLeave = () => {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(closeAllMenus, 200);
+  };
+
+  const ACTION_PRESETS = {
+    booking: BOOKING_PRESET,
+    mobileVet: MOBILE_VET_PRESET,
+    travelQuote: TRAVEL_PRESET,
+  };
+
+  const handleMenuAction = (action) => setModalPreset(ACTION_PRESETS[action] ?? null);
+
   return (
     <>
       <nav className="vitalpaws-nav">
@@ -172,47 +218,42 @@ const NavigationBar = () => {
           <ul className="nav-links">
             {NAV_LINKS.map(({ label, href, dropdown }) => {
               let linkElement;
-              if (dropdown === "services") {
+              if (dropdown) {
+                const MENUS = {
+                  services: { items: CARE_MENU, open: servicesOpen, name: "care",
+                              active: isServicesActive(), aria: "Care menu", ref: servicesWrapRef },
+                  travel:   { items: TRAVEL_MENU, open: travelOpen, name: "travel",
+                              active: isActive("/import-export-service"), aria: "Pet Travel menu", ref: travelWrapRef },
+                  clinic:   { items: CLINIC_MENU, open: clinicOpen, name: "clinic",
+                              active: isClinicActive(), aria: "Our Clinic menu", ref: clinicWrapRef },
+                };
+                const m = MENUS[dropdown];
                 linkElement = (
-                  <div className="nav-services-trigger-wrap" ref={servicesWrapRef}>
+                  <div
+                    className="nav-services-trigger-wrap"
+                    ref={m.ref}
+                    onMouseEnter={handleMenuEnter(m.name)}
+                    onMouseLeave={handleMenuLeave}
+                  >
                     <button
                       type="button"
-                      className={`nav-link-item nav-services-trigger${isServicesActive() ? " active" : ""}`}
-                      onClick={() => setServicesOpen((s) => !s)}
-                      aria-expanded={servicesOpen}
+                      className={`nav-link-item nav-services-trigger${m.active ? " active" : ""}`}
+                      onClick={() => (m.open ? closeAllMenus() : openMenu(m.name))}
+                      aria-expanded={m.open}
                       aria-haspopup="menu"
                     >
                       {label}
                       <FaChevronDown
                         size={10}
-                        className={`nav-services-chev${servicesOpen ? " open" : ""}`}
+                        className={`nav-services-chev${m.open ? " open" : ""}`}
                       />
                     </button>
-                    <ServicesDropdown
-                      open={servicesOpen}
-                      onClose={() => setServicesOpen(false)}
-                    />
-                  </div>
-                );
-              } else if (dropdown === "clinic") {
-                linkElement = (
-                  <div className="nav-services-trigger-wrap" ref={clinicWrapRef}>
-                    <button
-                      type="button"
-                      className={`nav-link-item nav-services-trigger${isClinicActive() ? " active" : ""}`}
-                      onClick={() => setClinicOpen((s) => !s)}
-                      aria-expanded={clinicOpen}
-                      aria-haspopup="menu"
-                    >
-                      {label}
-                      <FaChevronDown
-                        size={10}
-                        className={`nav-services-chev${clinicOpen ? " open" : ""}`}
-                      />
-                    </button>
-                    <ClinicDropdown
-                      open={clinicOpen}
-                      onClose={() => setClinicOpen(false)}
+                    <MegaMenu
+                      open={m.open}
+                      onClose={closeAllMenus}
+                      items={m.items}
+                      ariaLabel={m.aria}
+                      onAction={handleMenuAction}
                     />
                   </div>
                 );
@@ -525,6 +566,12 @@ const NavigationBar = () => {
           </div>
         </nav>
       </div>
+
+      <AppointmentModal
+        open={Boolean(modalPreset)}
+        onClose={() => setModalPreset(null)}
+        preset={modalPreset ?? BOOKING_PRESET}
+      />
     </>
   );
 };

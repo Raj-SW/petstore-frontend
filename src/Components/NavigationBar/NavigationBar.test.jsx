@@ -35,8 +35,6 @@ vi.mock("react-router-dom", async () => {
 
 // Mock heavy child components that have their own dependencies
 vi.mock("./AddToCart", () => ({ default: () => <div data-testid="add-to-cart" /> }));
-vi.mock("./Dropdowns/ServicesDropdown", () => ({ default: () => <div data-testid="services-dropdown" /> }));
-vi.mock("./Dropdowns/ClinicDropdown", () => ({ default: () => <div data-testid="clinic-dropdown" /> }));
 vi.mock("./Dropdowns/SignUpDropdown", () => ({
   default: ({ showLogin, setShowLogin }) => (
     <div data-testid="signup-dropdown">
@@ -72,7 +70,7 @@ describe("NavigationBar", () => {
     renderNav();
     expect(screen.getByRole("link", { name: /home/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^shop$/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /pet travel/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /pet travel/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /pet care tips/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /contact/i })).toBeInTheDocument();
   });
