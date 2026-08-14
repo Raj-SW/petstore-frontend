@@ -20,10 +20,15 @@ const renderMenu = (props = {}) =>
 
 const panelImg = () => document.querySelector(".mm-panel-img");
 
+const itemByLabel = (label) =>
+  [...document.querySelectorAll(".mm-item")].find(
+    (el) => el.querySelector(".mm-item-label")?.textContent.startsWith(label)
+  );
+
 describe("MegaMenu", () => {
   it("renders every item label", () => {
     renderMenu();
-    for (const item of ITEMS) expect(screen.getByText(item.label)).toBeInTheDocument();
+    for (const item of ITEMS) expect(itemByLabel(item.label)).toBeTruthy();
   });
 
   it("shows the first item's image on open", () => {
@@ -33,19 +38,19 @@ describe("MegaMenu", () => {
 
   it("swaps the image when an item is hovered", () => {
     renderMenu();
-    fireEvent.mouseEnter(screen.getByText("Beta").closest(".mm-item"));
+    fireEvent.mouseEnter(itemByLabel("Beta"));
     expect(panelImg().getAttribute("src")).toBe("beta.jpg");
   });
 
   it("swaps the image on keyboard focus too", () => {
     renderMenu();
-    fireEvent.focus(screen.getByText("Gamma").closest(".mm-item"));
+    fireEvent.focus(itemByLabel("Gamma"));
     expect(panelImg().getAttribute("src")).toBe("gamma.jpg");
   });
 
   it("renders a coming-soon item as disabled, not a link", () => {
     renderMenu();
-    const delta = screen.getByText("Delta").closest(".mm-item");
+    const delta = itemByLabel("Delta");
     expect(delta.tagName).not.toBe("A");
     expect(delta).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByText(/coming soon/i)).toBeInTheDocument();
@@ -55,9 +60,16 @@ describe("MegaMenu", () => {
     const onAction = vi.fn();
     const onClose = vi.fn();
     renderMenu({ onAction, onClose });
-    fireEvent.click(screen.getByText("Gamma").closest(".mm-item"));
+    fireEvent.click(itemByLabel("Gamma"));
     expect(onAction).toHaveBeenCalledWith("booking");
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("captions the panel with the active item's label", () => {
+    renderMenu();
+    expect(document.querySelector(".mm-panel-caption").textContent).toBe("Alpha");
+    fireEvent.mouseEnter(itemByLabel("Beta"));
+    expect(document.querySelector(".mm-panel-caption").textContent).toBe("Beta");
   });
 
   it("closes on Escape", () => {

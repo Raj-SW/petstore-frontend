@@ -101,6 +101,7 @@ const MegaMenu = ({ open, onClose, items, ariaLabel, onAction }) => {
                 <div className="mm-panel-frame">
                   <img className="mm-panel-img" src={active?.image} alt="" />
                 </div>
+                <span className="mm-panel-caption">{active?.label}</span>
               </div>
             )}
           </motion.div>
