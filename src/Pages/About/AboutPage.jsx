@@ -42,13 +42,14 @@ const FirstAidCard = ({ number, title, desc }) => (
 );
 
 /* ── Alternating care row ── */
-const CareRow = ({ reverse, icon: Icon, image, heading, body, meta, checks, delay }) => {
+const CareRow = ({ id, reverse, icon: Icon, image, heading, body, meta, checks, delay }) => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.15 });
   const navigate = useNavigate();
 
   return (
     <motion.div
+      id={id}
       ref={ref}
       className={`about-care-row${reverse ? " about-care-row--reverse" : ""}`}
       initial={{ opacity: 0, y: 40 }}
@@ -134,6 +135,7 @@ const CARE_ROWS = [
     ],
   },
   {
+    id: "team",
     icon: FaUserMd,
     image: "https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?w=720&h=640&fit=crop",
     heading: "Expert Veterinary Team",
