@@ -6,6 +6,10 @@ import "./TrustStrip.css";
 
 const ROTATE_MS = 4000;
 
+// Phase 2 — QR Pet ID. The badge is written and the strip already handles a
+// fifth item, so shipping it is this one flag, not a hero redesign.
+const SHOW_QR_BADGE = false;
+
 const FACES = ["trust", "stats"];
 
 const TrustFace = ({ trust }) => (
@@ -64,11 +68,12 @@ const TrustStrip = () => {
     { key: "vet", label: "Licensed Veterinarian" },
     { key: "travel", label: "Pet Travel Specialists" },
     { key: "trusted", label: "Trusted by Pet Owners Across Mauritius" },
+    ...(SHOW_QR_BADGE ? [{ key: "qr", label: "QR Pet ID Included" }] : []),
   ];
 
   const STATS = [
     { key: "reviews", value: countLabel, label: "Google Reviews" },
-    { key: "pets", value: "500+", label: "Happy Pets Treated" },
+    { key: "pets", value: "100+", label: "Happy Pets Treated" },
     { key: "mobile", value: "24/7", label: "Mobile Vet Available" },
     { key: "travel", value: "International", label: "Pet Travel Support" },
   ];

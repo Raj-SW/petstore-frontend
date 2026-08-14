@@ -1,0 +1,174 @@
+.ar-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.ar-tab {
+  padding: 0.45rem 1rem;
+  border-radius: 50px;
+  border: 1px solid rgba(0, 28, 16, 0.18);
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-default, #1a2a1a);
+  cursor: pointer;
+}
+
+.ar-tab--on {
+  background: var(--color-primary-forest, #001c10);
+  border-color: var(--color-primary-forest, #001c10);
+  color: #fff;
+}
+
+.ar-filter {
+  margin-left: auto;
+  height: 34px;
+  padding: 0 0.6rem;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 28, 16, 0.18);
+  background: #fff;
+  font-size: 0.82rem;
+}
+
+.ar-status {
+  border-radius: 50px;
+  border: 1px solid rgba(0, 28, 16, 0.15);
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  cursor: pointer;
+  background: #f2f2f2;
+}
+
+.ar-status-new { background: #fdf1d6; }
+.ar-status-contacted { background: #e2ecfa; }
+.ar-status-confirmed { background: #e0f4e8; }
+.ar-status-completed { background: #e8e8e8; }
+.ar-status-cancelled { background: #fbe3e0; }
+
+.ar-emergency-icon {
+  color: #c0392b;
+  margin-right: 0.35rem;
+  vertical-align: -2px;
+}
+
+.ar-badge-emergency {
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 50px;
+  background: #c0392b;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+.ar-view {
+  max-width: 640px;
+  width: 100%;
+  max-height: 88svh;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.ar-photo {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 0.6rem 0;
+}
+
+.ar-maplink {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+}
+
+.ar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ar-field span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted, #666);
+}
+
+.ar-field input,
+.ar-field select {
+  height: 38px;
+  padding: 0 0.6rem;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 28, 16, 0.18);
+  background: #fff;
+  font-size: 0.88rem;
+}
+
+.ar-notes-heading {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-primary-forest, #001c10);
+}
+
+.ar-notes {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ar-notes li {
+  background: #f6f6f4;
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+
+.ar-notes li p {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.ar-notes li small {
+  color: var(--color-text-muted, #888);
+  font-size: 0.72rem;
+}
+
+.ar-empty {
+  font-size: 0.84rem;
+  color: var(--color-text-muted, #888);
+  margin: 0 0 0.6rem;
+}
+
+.ar-note-input {
+  width: 100%;
+  min-height: 80px;
+}
+
+@media (max-width: 575px) {
+  .ar-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ar-filter {
+    margin-left: 0;
+  }
+}

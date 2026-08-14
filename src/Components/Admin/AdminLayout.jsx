@@ -26,6 +26,7 @@ import {
   FiSend,
   FiHelpCircle,
   FiRepeat,
+  FiClipboard,
 } from "react-icons/fi";
 
 const isMobileViewport = () =>
@@ -84,6 +85,11 @@ const AdminLayout = () => {
       title: "Contacts",
       path: "/admin/contacts",
       icon: <FiMail className="menu-icon" />,
+    },
+    {
+      title: "Booking Requests",
+      path: "/admin/requests",
+      icon: <FiClipboard className="menu-icon" />,
     },
     {
       title: "Feedback",

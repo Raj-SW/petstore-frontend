@@ -65,6 +65,7 @@ const AdminTipForm        = lazy(() => import("./Pages/Admin/Tips/AdminTipForm")
 const AdminGallery        = lazy(() => import("./Pages/Admin/Gallery/AdminGallery"));
 const AdminGalleryForm    = lazy(() => import("./Pages/Admin/Gallery/AdminGalleryForm"));
 const AdminContacts       = lazy(() => import("./Pages/Admin/Contacts/AdminContacts"));
+const AdminRequests       = lazy(() => import("./Pages/Admin/Requests/AdminRequests"));
 const AdminAdverts        = lazy(() => import("./Pages/Admin/Adverts/AdminAdverts"));
 const AdminFeedback       = lazy(() => import("./Pages/Admin/Feedback/AdminFeedback"));
 const AdminAnnouncements  = lazy(() => import("./Pages/Admin/Announcements/AdminAnnouncements"));
@@ -259,6 +260,10 @@ const router = createBrowserRouter([
       {
         path: "contacts",
         element: P(<AdminContacts />),
+      },
+      {
+        path: "requests",
+        element: P(<AdminRequests />),
       },
       {
         path: "adverts",
