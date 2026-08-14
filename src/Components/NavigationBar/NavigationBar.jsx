@@ -274,17 +274,6 @@ const NavigationBar = () => {
             {/* Desktop-only: currency + account (hidden < 992px; moved into the drawer on mobile) */}
             <div className="nav-actions-desktop">
             <CurrencySelector />
-            <button
-              type="button"
-              className="nav-lang-btn"
-              disabled
-              aria-label="Language — coming soon"
-              title="Language switching coming soon"
-            >
-              <span aria-hidden="true">🇬🇧</span>
-              <span className="nav-lang-code">EN</span>
-              <span className="nav-soon-badge">Coming soon</span>
-            </button>
             {user ? (
               <div className="nav-user-wrap" ref={userMenuRef}>
                 <button

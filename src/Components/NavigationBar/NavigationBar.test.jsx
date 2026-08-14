@@ -164,13 +164,6 @@ describe("NavigationBar", () => {
     expect(mockLogout).toHaveBeenCalledTimes(1);
   });
 
-  it("renders a disabled language control next to the currency selector", () => {
-    useAuth.mockReturnValue({ user: null, logout: vi.fn(), isAdmin: () => false });
-    renderNav();
-    const lang = screen.getByRole("button", { name: /language/i });
-    expect(lang).toBeDisabled();
-  });
-
   it("mobile accordion lists the same Care items as the desktop config", () => {
     useAuth.mockReturnValue({ user: null, logout: vi.fn(), isAdmin: () => false });
     renderNav();
