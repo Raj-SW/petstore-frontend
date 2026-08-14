@@ -22,7 +22,7 @@ import AddToCart from "./AddToCart";
 import SignUpDropdown from "./Dropdowns/SignUpDropdown";
 import CurrencySelector from "../HelperComponents/CurrencySelector/CurrencySelector";
 import MegaMenu from "./Dropdowns/MegaMenu";
-import { CARE_MENU, TRAVEL_MENU, CLINIC_MENU } from "./Dropdowns/megaMenuConfig";
+import { CARE_MENU, TRAVEL_MENU, CLINIC_MENU, ACCOUNT_MENU } from "./Dropdowns/megaMenuConfig";
 import AppointmentModal, {
   BOOKING_PRESET,
   MOBILE_VET_PRESET,
@@ -63,6 +63,7 @@ const NAV_LINKS = [
   { label: "Shop", href: "/petshop" },
   { label: "Pet Travel", href: "/import-export-service", dropdown: "travel" },
   { label: "Pet Care Tips", href: "/pet-care-tips" },
+  { label: "AI Pet Assistant", comingSoon: true },
   { label: "Our Clinic", href: "/about", dropdown: "clinic" },
   { label: "Contact", href: "/contact" },
 ];
@@ -268,7 +269,12 @@ const NavigationBar = () => {
                   </a>
                 );
               } else {
-                linkElement = <span className="nav-link-item nav-link-disabled">{label}</span>;
+                linkElement = (
+                  <span className="nav-link-item nav-link-disabled">
+                    {label}
+                    <span className="nav-soon-badge">Coming soon</span>
+                  </span>
+                );
               }
               return (
                 <li key={label} className={dropdown ? "nav-link-services-wrap" : ""}>
@@ -283,6 +289,17 @@ const NavigationBar = () => {
             {/* Desktop-only: currency + account (hidden < 992px; moved into the drawer on mobile) */}
             <div className="nav-actions-desktop">
             <CurrencySelector />
+            <button
+              type="button"
+              className="nav-lang-btn"
+              disabled
+              aria-label="Language — coming soon"
+              title="Language switching coming soon"
+            >
+              <span aria-hidden="true">🇬🇧</span>
+              <span className="nav-lang-code">EN</span>
+              <span className="nav-soon-badge">Coming soon</span>
+            </button>
             {user ? (
               <div className="nav-user-wrap" ref={userMenuRef}>
                 <button
@@ -314,18 +331,12 @@ const NavigationBar = () => {
                       exit={{ opacity: 0, y: -8, scale: 0.98 }}
                       transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
                     >
-                      <a href="/profile" onClick={handleNav("/profile")} className="nav-menu-item">
-                        <FaUser size={14} />
-                        <span>Profile</span>
-                      </a>
-                      <a href="/my-orders" onClick={handleNav("/my-orders")} className="nav-menu-item">
-                        <span style={{ fontSize: "14px" }}>📦</span>
-                        <span>My Orders</span>
-                      </a>
-                      <a href="/my-subscriptions" onClick={handleNav("/my-subscriptions")} className="nav-menu-item">
-                        <span style={{ fontSize: "14px" }}>🔁</span>
-                        <span>My Subscriptions</span>
-                      </a>
+                      <MegaMenu
+                        open={userMenuOpen}
+                        onClose={() => setUserMenuOpen(false)}
+                        items={ACCOUNT_MENU}
+                        ariaLabel="Account menu"
+                      />
                       {isAdmin() && (
                         <>
                           <div className="nav-menu-divider" />
