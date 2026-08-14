@@ -1,0 +1,136 @@
+/* ================================================
+   Mega Menu — nav panel with hover-swapped image
+   ================================================ */
+
+.mm-wrap { position: relative; }
+
+.mm-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.75rem;
+  min-width: 620px;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid rgba(201, 186, 168, 0.25);
+  border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(0, 28, 16, 0.2);
+  z-index: 1100;
+}
+
+/* Account menu — list only, no image panel */
+.mm-menu--plain { min-width: 290px; padding: 0.45rem; }
+
+.mm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 55%;
+  min-width: 0;
+}
+
+.mm-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  text-decoration: none !important;
+  color: inherit !important;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.mm-item:hover,
+.mm-item--active { background: rgba(217, 154, 43, 0.1); }
+
+.mm-item--soon { cursor: default; opacity: 0.65; }
+.mm-item--soon:hover { background: transparent; }
+
+.mm-item-icon {
+  display: inline-flex;
+  color: var(--color-accent-gold);
+  flex-shrink: 0;
+}
+
+.mm-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.mm-item-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text-default);
+  white-space: nowrap;
+}
+
+.mm-item-desc {
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent-gold);
+  border: 1px solid var(--color-accent-gold);
+  border-radius: 999px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+/* ── Image panel ── */
+
+.mm-panel {
+  flex: 0 0 45%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.mm-panel-frame {
+  width: 100%;
+  height: 190px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-bg-card-beige);
+}
+
+.mm-panel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.25s ease;
+}
+
+.mm-panel-caption {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-panel-img { transition: none; }
+}
+
+/* Mega panel is desktop-only; mobile uses the existing accordion. */
+@media (max-width: 991px) {
+  .mm-menu { display: none; }
+}
