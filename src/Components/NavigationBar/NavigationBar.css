@@ -546,3 +546,5 @@
   font-size: 0.78rem;
   font-weight: 600;
 }
+
+.mobile-sub-link--soon { opacity: 0.6; cursor: default; }

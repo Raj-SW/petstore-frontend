@@ -9,11 +9,6 @@ import {
   FaTimes,
   FaBars,
   FaChevronDown,
-  FaThLarge,
-  FaStethoscope,
-  FaInfoCircle,
-  FaUsers,
-  FaImages,
 } from "react-icons/fa";
 import vitalPawsLogo from "../../assets/NavBar Assets/Vital-paws-logo.png";
 import pawsImg from "../../assets/NavBar Assets/Paws.png";
@@ -46,17 +41,6 @@ const isServicesPathActive = (pathname) =>
 const isClinicPathActive = (pathname) =>
   CLINIC_PATHS.some((p) => pathname.startsWith(p));
 
-const MOBILE_SERVICE_ITEMS = [
-  { label: "All Services", href: "/services", icon: FaThLarge },
-  { label: "Find a Professional", href: "/appointments", icon: FaStethoscope },
-];
-
-const MOBILE_CLINIC_ITEMS = [
-  { label: "About", href: "/about", icon: FaInfoCircle },
-  { label: "Meet the Team", href: "/about", icon: FaUsers },
-  { label: "Inside VitalPaws", href: "/gallery", icon: FaImages },
-];
-
 const NAV_LINKS = [
   { label: "Home", href: "/home" },
   { label: "Care", href: "/services", dropdown: "services" },
@@ -82,6 +66,7 @@ const NavigationBar = () => {
   const [modalPreset, setModalPreset] = useState(null);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [mobileClinicOpen, setMobileClinicOpen] = useState(false);
+  const [mobileTravelOpen, setMobileTravelOpen] = useState(false);
 
   const mobileMenuRef = useRef(null);
   const userMenuRef = useRef(null);
@@ -148,6 +133,7 @@ const NavigationBar = () => {
     if (!mobileMenuOpen) {
       setMobileServicesOpen(false);
       setMobileClinicOpen(false);
+      setMobileTravelOpen(false);
     }
   }, [mobileMenuOpen]);
 
@@ -447,16 +433,29 @@ const NavigationBar = () => {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
                   >
-                    {MOBILE_SERVICE_ITEMS.map(({ label, href, icon: Icon }) => (
-                      <a
-                        key={href}
-                        href={href}
-                        className={`mobile-sub-link${location.pathname.startsWith(href) ? " active" : ""}`}
-                        onClick={handleNav(href)}
-                      >
-                        <Icon size={13} className="mobile-sub-icon" />
-                        {label}
-                      </a>
+                    {CARE_MENU.map(({ key, label, href, icon: Icon, comingSoon, action, external }) => (
+                      comingSoon ? (
+                        <span key={key} className="mobile-sub-link mobile-sub-link--soon" aria-disabled="true">
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                          <span className="nav-soon-badge">Coming soon</span>
+                        </span>
+                      ) : (
+                        <a
+                          key={key}
+                          href={href || "#"}
+                          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          onClick={
+                            action
+                              ? (e) => { e.preventDefault(); handleMenuAction(action); setMobileMenuOpen(false); }
+                              : handleNav(href)
+                          }
+                          className={`mobile-sub-link${href && location.pathname.startsWith(href.split("?")[0].split("#")[0]) ? " active" : ""}`}
+                        >
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                        </a>
+                      )
                     ))}
                   </motion.div>
                 )}
@@ -472,14 +471,58 @@ const NavigationBar = () => {
               Shop
             </a>
 
-            {/* Pet Travel (was inside the Care dropdown) */}
-            <a
-              href="/import-export-service"
-              className={`mobile-menu-link${isActive("/import-export-service") ? " active" : ""}`}
-              onClick={handleNav("/import-export-service")}
-            >
-              Pet Travel
-            </a>
+            {/* Pet Travel accordion */}
+            <div className="mobile-services-group">
+              <button
+                type="button"
+                className={`mobile-menu-link mobile-services-trigger${isActive("/import-export-service") ? " active" : ""}`}
+                onClick={() => setMobileTravelOpen((s) => !s)}
+                aria-expanded={mobileTravelOpen}
+              >
+                <span>Pet Travel</span>
+                <FaChevronDown
+                  size={12}
+                  className={`mobile-services-chev${mobileTravelOpen ? " open" : ""}`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {mobileTravelOpen && (
+                  <motion.div
+                    className="mobile-services-sub"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+                  >
+                    {TRAVEL_MENU.map(({ key, label, href, icon: Icon, comingSoon, action, external }) => (
+                      comingSoon ? (
+                        <span key={key} className="mobile-sub-link mobile-sub-link--soon" aria-disabled="true">
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                          <span className="nav-soon-badge">Coming soon</span>
+                        </span>
+                      ) : (
+                        <a
+                          key={key}
+                          href={href || "#"}
+                          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          onClick={
+                            action
+                              ? (e) => { e.preventDefault(); handleMenuAction(action); setMobileMenuOpen(false); }
+                              : handleNav(href)
+                          }
+                          className={`mobile-sub-link${href && location.pathname.startsWith(href.split("?")[0].split("#")[0]) ? " active" : ""}`}
+                        >
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                        </a>
+                      )
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             {/* Pet Care Tips */}
             <a
@@ -514,16 +557,29 @@ const NavigationBar = () => {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
                   >
-                    {MOBILE_CLINIC_ITEMS.map(({ label, href, icon: Icon }) => (
-                      <a
-                        key={label}
-                        href={href}
-                        className={`mobile-sub-link${location.pathname.startsWith(href) ? " active" : ""}`}
-                        onClick={handleNav(href)}
-                      >
-                        <Icon size={13} className="mobile-sub-icon" />
-                        {label}
-                      </a>
+                    {CLINIC_MENU.map(({ key, label, href, icon: Icon, comingSoon, action, external }) => (
+                      comingSoon ? (
+                        <span key={key} className="mobile-sub-link mobile-sub-link--soon" aria-disabled="true">
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                          <span className="nav-soon-badge">Coming soon</span>
+                        </span>
+                      ) : (
+                        <a
+                          key={key}
+                          href={href || "#"}
+                          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          onClick={
+                            action
+                              ? (e) => { e.preventDefault(); handleMenuAction(action); setMobileMenuOpen(false); }
+                              : handleNav(href)
+                          }
+                          className={`mobile-sub-link${href && location.pathname.startsWith(href.split("?")[0].split("#")[0]) ? " active" : ""}`}
+                        >
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                        </a>
+                      )
                     ))}
                   </motion.div>
                 )}

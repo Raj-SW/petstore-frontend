@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 // ── Mocks must be declared before component import ──────────────────────────
@@ -176,5 +176,15 @@ describe("NavigationBar", () => {
     renderNav();
     const lang = screen.getByRole("button", { name: /language/i });
     expect(lang).toBeDisabled();
+  });
+
+  it("mobile accordion lists the same Care items as the desktop config", () => {
+    useAuth.mockReturnValue({ user: null, logout: vi.fn(), isAdmin: () => false });
+    renderNav();
+    fireEvent.click(screen.getByRole("button", { name: /open menu/i }));
+    const mobileNav = screen.getByLabelText("Mobile navigation");
+    fireEvent.click(within(mobileNav).getByRole("button", { name: /^Care$/i }));
+    // "Explore All Care" exists only in the shared config, never in the old mobile array
+    expect(screen.getAllByText("Explore All Care").length).toBeGreaterThan(0);
   });
 });
