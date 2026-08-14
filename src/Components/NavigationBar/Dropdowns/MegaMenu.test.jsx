@@ -89,6 +89,24 @@ describe("MegaMenu", () => {
     expect(panelImg()).toBeNull();
   });
 
+  it("keeps a short list in a single column", () => {
+    renderMenu();
+    expect(document.querySelectorAll(".mm-list")).toHaveLength(1);
+  });
+
+  it("splits a long list into columns so the panel grows wider, not taller", () => {
+    const many = Array.from({ length: 9 }, (_, i) => ({
+      key: `k${i}`, label: `Item ${i}`, desc: "d", icon: FaPaw, image: `${i}.jpg`, href: `/i${i}`,
+    }));
+    render(
+      <MemoryRouter>
+        <MegaMenu open onClose={() => {}} items={many} ariaLabel="Long menu" />
+      </MemoryRouter>
+    );
+    expect(document.querySelectorAll(".mm-list").length).toBeGreaterThan(1);
+    expect(document.querySelectorAll(".mm-item")).toHaveLength(9);
+  });
+
   it("renders nothing when closed", () => {
     render(
       <MemoryRouter>

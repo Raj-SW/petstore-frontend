@@ -164,13 +164,6 @@ describe("NavigationBar", () => {
     expect(mockLogout).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the AI Pet Assistant item as coming soon", () => {
-    useAuth.mockReturnValue({ user: null, logout: vi.fn(), isAdmin: () => false });
-    renderNav();
-    expect(screen.getByText("AI Pet Assistant")).toBeInTheDocument();
-    expect(screen.getAllByText(/coming soon/i).length).toBeGreaterThan(0);
-  });
-
   it("renders a disabled language control next to the currency selector", () => {
     useAuth.mockReturnValue({ user: null, logout: vi.fn(), isAdmin: () => false });
     renderNav();

@@ -47,7 +47,6 @@ const NAV_LINKS = [
   { label: "Shop", href: "/petshop" },
   { label: "Pet Travel", href: "/import-export-service", dropdown: "travel" },
   { label: "Pet Care Tips", href: "/pet-care-tips" },
-  { label: "AI Pet Assistant", comingSoon: true },
   { label: "Our Clinic", href: "/about", dropdown: "clinic" },
   { label: "Contact", href: "/contact" },
 ];
