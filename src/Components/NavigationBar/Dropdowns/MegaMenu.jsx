@@ -9,7 +9,7 @@ const EASE = [0.4, 0, 0.2, 1];
 const MAX_PER_COLUMN = 5;
 const EDGE_MARGIN = 16;
 
-const MegaMenu = ({ open, onClose, items, ariaLabel, onAction }) => {
+const MegaMenu = ({ open, onClose, items, ariaLabel, onAction, inline = false }) => {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
   const [activeKey, setActiveKey] = useState(items[0]?.key);
@@ -29,7 +29,7 @@ const MegaMenu = ({ open, onClose, items, ariaLabel, onAction }) => {
   useLayoutEffect(() => {
     const el = menuRef.current;
     const wrap = el?.parentElement;
-    if (!open || !el || !wrap) return undefined;
+    if (inline || !open || !el || !wrap) return undefined;
     const place = () => {
       // offsetWidth is the layout width — unaffected by framer's transform.
       const width = el.offsetWidth;
@@ -44,7 +44,7 @@ const MegaMenu = ({ open, onClose, items, ariaLabel, onAction }) => {
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, [open, items]);
+  }, [open, items, inline]);
 
   const active = items.find((i) => i.key === activeKey) ?? items[0];
   const hasImages = items.some((i) => i.image);
@@ -77,6 +77,62 @@ const MegaMenu = ({ open, onClose, items, ariaLabel, onAction }) => {
     onClose();
   };
 
+  const columnsBlock = (
+    <div className="mm-columns">
+      {columns.map((column, ci) => (
+    <ul className="mm-list" key={`col-${ci}`}>
+      {column.map((item) => {
+        const { key, label, desc, icon: Icon, comingSoon, external, href } = item;
+        const shared = {
+          className: `mm-item${activeKey === key ? " mm-item--active" : ""}${comingSoon ? " mm-item--soon" : ""}`,
+          onMouseEnter: () => setActiveKey(key),
+          onFocus: () => setActiveKey(key),
+          onClick: handleActivate(item),
+        };
+        const body = (
+          <>
+            <span className="mm-item-icon"><Icon size={15} /></span>
+            <span className="mm-item-text">
+              <span className="mm-item-label">
+                {label}
+                {comingSoon && <span className="mm-badge">Coming soon</span>}
+              </span>
+              {desc && <span className="mm-item-desc">{desc}</span>}
+            </span>
+          </>
+        );
+        return (
+          <li key={key} role="none">
+            {comingSoon ? (
+              <div role="menuitem" aria-disabled="true" tabIndex={-1} {...shared}>
+                {body}
+              </div>
+            ) : (
+              <a
+                role="menuitem"
+                href={href || "#"}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                {...shared}
+              >
+                {body}
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+      ))}
+    </div>
+  );
+
+  // Inline: the account dropdown embeds this list inside its own panel, which
+  // already supplies the white box, the open animation and role="menu" —
+  // nesting a second absolutely-positioned floating panel there painted a
+  // detached white box above the list.
+  if (inline) {
+    return <div className="mm-menu--inline">{columnsBlock}</div>;
+  }
+
   return (
     <div className="mm-wrap">
       <AnimatePresence>
@@ -94,51 +150,7 @@ const MegaMenu = ({ open, onClose, items, ariaLabel, onAction }) => {
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
             transition={{ duration: 0.2, ease: EASE }}
           >
-            <div className="mm-columns">
-              {columns.map((column, ci) => (
-            <ul className="mm-list" key={`col-${ci}`}>
-              {column.map((item) => {
-                const { key, label, desc, icon: Icon, comingSoon, external, href } = item;
-                const shared = {
-                  className: `mm-item${activeKey === key ? " mm-item--active" : ""}${comingSoon ? " mm-item--soon" : ""}`,
-                  onMouseEnter: () => setActiveKey(key),
-                  onFocus: () => setActiveKey(key),
-                  onClick: handleActivate(item),
-                };
-                const body = (
-                  <>
-                    <span className="mm-item-icon"><Icon size={15} /></span>
-                    <span className="mm-item-text">
-                      <span className="mm-item-label">
-                        {label}
-                        {comingSoon && <span className="mm-badge">Coming soon</span>}
-                      </span>
-                      {desc && <span className="mm-item-desc">{desc}</span>}
-                    </span>
-                  </>
-                );
-                return (
-                  <li key={key} role="none">
-                    {comingSoon ? (
-                      <div role="menuitem" aria-disabled="true" tabIndex={-1} {...shared}>
-                        {body}
-                      </div>
-                    ) : (
-                      <a
-                        role="menuitem"
-                        href={href || "#"}
-                        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        {...shared}
-                      >
-                        {body}
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-              ))}
-            </div>
+            {columnsBlock}
 
             {hasImages && (
               <div className="mm-panel" aria-hidden="true">

@@ -148,3 +148,10 @@
 @media (max-width: 991px) {
   .mm-menu { display: none; }
 }
+
+/* Inline variant — embedded in the account dropdown's own panel, so no
+   position, chrome or width of its own. */
+.mm-menu--inline .mm-columns {
+  flex-direction: column;
+  gap: 2px;
+}

@@ -306,10 +306,10 @@ const NavigationBar = () => {
                       transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
                     >
                       <MegaMenu
+                        inline
                         open={userMenuOpen}
                         onClose={() => setUserMenuOpen(false)}
                         items={ACCOUNT_MENU}
-                        ariaLabel="Account menu"
                       />
                       {isAdmin() && (
                         <>
