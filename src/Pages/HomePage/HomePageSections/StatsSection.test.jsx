@@ -115,15 +115,11 @@ describe("StatsSection (trust story band)", () => {
     expect(img.getAttribute("src")).toBe("https://img/x.jpg");
   });
 
-  it("renders the merged heading and the live stat labels", async () => {
+  it("renders the merged heading", async () => {
     render(<StatsSection />);
     await screen.findByText(/follow-up care was outstanding/);
-    const labels = document.querySelector(".tst-bar").textContent;
     expect(document.querySelector(".ts-mission-heading").textContent)
       .toMatch(/Trusted by Pet Owners Across Mauritius/i);
-    expect(labels).toMatch(/Google Rating/i);
-    expect(labels).toMatch(/Certified Professionals/i);
-    expect(labels).toMatch(/Serving Mauritius/i);
   });
 
   it("dot N selects testimonial N", async () => {

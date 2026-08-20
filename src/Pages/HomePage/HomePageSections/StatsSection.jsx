@@ -8,7 +8,6 @@ import {
 } from "react-icons/fa";
 import feedbackApi from "../../../Services/api/feedbackApi";
 import vetWithDogImg from "../../../assets/StatsSection/vet-with-dog.jpg";
-import TrustStats from "./TrustStats";
 import TrustClaims from "./TrustClaims";
 import AppointmentModal, {
   BOOKING_PRESET,
@@ -166,9 +165,6 @@ const StatsSection = () => {
           </p>
         </motion.div>
       </div>
-
-      {/* ── 2. Live stats ── */}
-      <TrustStats />
 
       {/* ── 3. Wall of love ── */}
       <div
