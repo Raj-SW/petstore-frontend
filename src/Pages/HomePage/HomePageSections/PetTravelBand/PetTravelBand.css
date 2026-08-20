@@ -164,7 +164,7 @@
   font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--color-text-muted);
+  color: rgba(250, 245, 241, 0.75);
 }
 
 .ptb-trust-icon {
@@ -181,7 +181,7 @@
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--color-text-default);
+  color: var(--color-bg-cream, #faf5f1);
 }
 
 .ptb-promise-icon {

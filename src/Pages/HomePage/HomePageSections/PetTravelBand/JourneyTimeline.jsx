@@ -1,41 +1,46 @@
-import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+// Same icon set and step anatomy as the Pet Travel page's process timeline
+// (PtProcess) — one visual language for "the journey", two placements.
+import PtIcon from "../../../PetTravel/components/PtIcon";
 import "./JourneyTimeline.css";
 
-// The visitor's whole relocation, at a glance. Purely presentational: it exists
-// to show there IS a managed process, which is what earns trust here.
 const JOURNEY_STEPS = [
-  "Consultation",
-  "Documents",
-  "Veterinary Checks",
-  "Flight Preparation",
-  "Safe Arrival",
+  { icon: "consultation", title: "Consultation", desc: "We learn your plans" },
+  { icon: "folder", title: "Documents", desc: "Paperwork handled" },
+  { icon: "stethoscope", title: "Veterinary Checks", desc: "Health checks & certificate" },
+  { icon: "plane", title: "Flight Preparation", desc: "Crate & travel ready" },
+  { icon: "smile", title: "Safe Arrival", desc: "Support on landing" },
 ];
 
-const JourneyTimeline = () => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.3 });
-  const reduced = useReducedMotion();
+const JourneyTimeline = () => (
+  <div className="jt-band">
+    <p className="jt-heading">Your Journey</p>
 
-  return (
-    <div className="jt-band" ref={ref}>
-      <p className="jt-heading">Your Journey</p>
-      <ol className="jt-list">
-        {JOURNEY_STEPS.map((label, i) => (
-          <motion.li
-            key={label}
-            className="jt-step"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.4, delay: reduced ? 0 : i * 0.08 }}
-          >
-            <span className="jt-step-num" aria-hidden="true">{i + 1}</span>
-            <span className="jt-step-label">{label}</span>
-          </motion.li>
-        ))}
-      </ol>
-    </div>
-  );
-};
+    <motion.ol
+      className="jt-list"
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.15 }}
+      variants={{ visible: { transition: { staggerChildren: 0.08 } } }}
+    >
+      {JOURNEY_STEPS.map((step, i) => (
+        <motion.li
+          key={step.title}
+          className="jt-step"
+          variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+          whileHover={{ y: -6 }}
+          transition={{ type: "spring", stiffness: 300, damping: 20 }}
+        >
+          <div className="jt-step-icon">
+            <PtIcon name={step.icon} size={24} />
+          </div>
+          <span className="jt-step-num" aria-hidden="true">{i + 1}</span>
+          <h3 className="jt-step-label">{step.title}</h3>
+          <p className="jt-step-desc">{step.desc}</p>
+        </motion.li>
+      ))}
+    </motion.ol>
+  </div>
+);
 
 export default JourneyTimeline;
