@@ -10,6 +10,7 @@ import {
 } from "@/Components/ui/carousel";
 import { buildCarouselPlugins } from "./featuredAutoplay";
 import SkeletonCard from "../../../Components/HelperComponents/SkeletonCard/SkeletonCard";
+import CategoryTabs from "../../../Components/HelperComponents/CategoryTabs/CategoryTabs";
 import productsApi from "@/Services/api/productsApi";
 import "./FeaturedProductSection.css";
 
@@ -134,31 +135,13 @@ const FeaturedProductSection = () => {
         <a href="/petshop" className="fp-view-more-btn">View More &rsaquo;</a>
       </motion.div>
 
-      {/* Category tabs — sliding pill */}
+      {/* Category tabs — sliding pill (shared with Vet Recommended) */}
       <motion.div
-        className="fp-tabs-wrapper"
         initial={{ opacity: 0, y: 12 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.5, delay: 0.1 }}
       >
-        <div className="fp-tabs">
-          {TABS.map(({ key, label }) => (
-            <button
-              key={key}
-              className={`fp-tab${activeTab === key ? " fp-tab-active" : ""}`}
-              onClick={() => setActiveTab(key)}
-            >
-              {activeTab === key && (
-                <motion.span
-                  className="fp-tab-bg"
-                  layoutId="fp-tab-indicator"
-                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                />
-              )}
-              <span className="fp-tab-label">{label}</span>
-            </button>
-          ))}
-        </div>
+        <CategoryTabs tabs={TABS} active={activeTab} onChange={setActiveTab} />
       </motion.div>
 
       {/* Product carousel */}
