@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, useInView } from "framer-motion";
+import {
+  FaPumpSoap, FaBone, FaPaw, FaCat, FaShieldAlt, FaHeart,
+} from "react-icons/fa";
 import ProductCard from "../../../../Components/HelperComponents/ProductCard/ProductCardV2";
 import {
   Carousel,
@@ -18,7 +21,41 @@ import "./VetRecommendedSection.css";
 const RECOMMEND_BADGES = ["Most Recommended", "Trusted Choice"];
 
 const ALL = "all";
-const titleCase = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// "Shop by Need" from the spec. A need matches a product by category first —
+// so tagging products with these names in the admin form takes over cleanly —
+// and falls back to keywords in the name while those categories don't exist
+// yet (today the catalogue only carries dogs/cats/fish/general).
+// Chips matching nothing are hidden, so a chip never opens an empty carousel.
+const NEEDS = [
+  {
+    key: "skin", label: "Skin & Coat", icon: FaPumpSoap,
+    match: /shampoo|skin|coat|derma|itch|allerg/i,
+  },
+  {
+    key: "joint", label: "Joint Care", icon: FaBone,
+    match: /joint|hip|mobility|glucosamine|arthrit/i,
+  },
+  {
+    key: "puppies", label: "Puppies", icon: FaPaw,
+    match: /pupp(y|ies)|kitten|junior|growth/i,
+  },
+  { key: "cats", label: "Cats", icon: FaCat, match: /\bcats?\b|feline/i },
+  {
+    key: "flea", label: "Flea & Tick", icon: FaShieldAlt,
+    match: /flea|tick|deworm|parasit/i,
+  },
+  {
+    key: "essentials", label: "Vet Essentials", icon: FaHeart,
+    match: /syrup|supplement|vitamin|tonic|liver|nutrition|health|protein/i,
+  },
+];
+
+const matchesNeed = (product, need) => {
+  const categories = (product.categories || []).map((c) => String(c).toLowerCase());
+  if (categories.includes(need.label.toLowerCase())) return true;
+  return need.match.test(`${product.name || ""} ${categories.join(" ")}`);
+};
 
 const VetRecommendedSection = () => {
   const [products, setProducts] = useState([]);
@@ -59,21 +96,16 @@ const VetRecommendedSection = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  // Chips come from the categories these products actually carry, so a chip can
-  // never filter the row down to nothing.
-  const categories = useMemo(() => {
-    const seen = new Set();
-    products.forEach((p) => (p.categories || []).forEach((c) => seen.add(String(c).trim())));
-    return [...seen].filter(Boolean).sort();
-  }, [products]);
-
-  const visible = useMemo(
-    () =>
-      activeCategory === ALL
-        ? products
-        : products.filter((p) => (p.categories || []).includes(activeCategory)),
-    [products, activeCategory]
+  // Only needs that actually match something are offered.
+  const needs = useMemo(
+    () => NEEDS.filter((need) => products.some((p) => matchesNeed(p, need))),
+    [products]
   );
+
+  const visible = useMemo(() => {
+    const need = needs.find((n) => n.key === activeCategory);
+    return need ? products.filter((p) => matchesNeed(p, need)) : products;
+  }, [products, needs, activeCategory]);
 
   if (!loading && products.length === 0) return null;
 
@@ -93,16 +125,16 @@ const VetRecommendedSection = () => {
         </p>
       </motion.div>
 
-      {!loading && categories.length > 1 && (
-        <CategoryTabs
-          className="vr-filter"
-          tabs={[
-            { key: ALL, label: "All" },
-            ...categories.map((cat) => ({ key: cat, label: titleCase(cat) })),
-          ]}
-          active={activeCategory}
-          onChange={setActiveCategory}
-        />
+      {!loading && needs.length > 1 && (
+        <div className="vr-needs">
+          <p className="vr-needs-label">Shop by Need</p>
+          <CategoryTabs
+            className="vr-filter"
+            tabs={[{ key: ALL, label: "All" }, ...needs]}
+            active={activeCategory}
+            onChange={setActiveCategory}
+          />
+        </div>
       )}
 
       <div className="vr-carousel-shell">

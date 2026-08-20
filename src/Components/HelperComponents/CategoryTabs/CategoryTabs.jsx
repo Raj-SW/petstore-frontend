@@ -20,7 +20,7 @@ const CategoryTabs = ({ tabs, active, onChange, className = "" }) => {
           wiring and arrow-key roving focus, and half-implemented ARIA reads
           worse to a screen reader than none. */}
       <div className="ctabs">
-        {tabs.map(({ key, label }) => (
+        {tabs.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             type="button"
@@ -35,7 +35,10 @@ const CategoryTabs = ({ tabs, active, onChange, className = "" }) => {
                 transition={{ type: "spring", stiffness: 400, damping: 32 }}
               />
             )}
-            <span className="ctab-label">{label}</span>
+            <span className="ctab-label">
+              {Icon && <Icon size={12} aria-hidden="true" />}
+              {label}
+            </span>
           </button>
         ))}
       </div>

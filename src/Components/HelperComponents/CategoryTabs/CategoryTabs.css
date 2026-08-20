@@ -39,6 +39,9 @@
 .ctab-label {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .ctab--active {
