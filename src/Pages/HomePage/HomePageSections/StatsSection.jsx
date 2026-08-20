@@ -63,7 +63,6 @@ const Stars = ({ rating, size = 14 }) => {
 const StatsSection = () => {
   const reduced = useReducedMotion();
   const [testimonials, setTestimonials] = useState(TESTIMONIALS);
-  const [avgRating, setAvgRating] = useState(null);
   const [active, setActive] = useState(0);
   const [userTookControl, setUserTookControl] = useState(false);
   const [hovering, setHovering] = useState(false);
@@ -88,10 +87,6 @@ const StatsSection = () => {
               photos: (fb.photos || []).map(toPhotoUrl).filter(Boolean),
             }))
           );
-          const rated = items.filter((fb) => Number(fb.rating) > 0);
-          if (rated.length > 0) {
-            setAvgRating(rated.reduce((s, fb) => s + Number(fb.rating), 0) / rated.length);
-          }
         }
       })
       .catch(() => { /* keep hardcoded fallback */ });
