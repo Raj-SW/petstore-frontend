@@ -93,31 +93,6 @@
 }
 .vn-all-link:hover { opacity: 1; gap: 0.6rem; }
 
-.vn-rail {
-  display: flex; justify-content: center; align-items: center;
-  gap: 0.9rem; margin-top: 2.2rem; flex-wrap: wrap;
-}
-.vn-avatar {
-  width: 56px; height: 56px; border-radius: 50%;
-  padding: 0; border: none; cursor: pointer;
-  background: #123726; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0.55; transition: opacity 0.2s ease, transform 0.2s ease;
-  font-family: var(--font-display) !important;
-  font-size: 1.1rem; color: var(--color-accent-gold, #d99a2b);
-}
-.vn-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.vn-avatar:hover { opacity: 1; transform: scale(1.06); }
-.vn-avatar--active {
-  opacity: 1;
-  outline: 2px solid var(--color-accent-gold, #d99a2b);
-  outline-offset: 3px;
-}
-.vn-avatar:focus-visible {
-  outline: 2px solid var(--color-accent-gold, #d99a2b);
-  outline-offset: 3px;
-}
-
 /* Tablet 641–1023px: keep two columns, tighten */
 @media (max-width: 1023px) {
   .vn-spotlight { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 2rem; }
@@ -140,5 +115,145 @@
 @media (max-width: 380px) {
   .vn-portrait { width: 180px; height: 205px; border-radius: 90px 90px 12px 12px; }
   .vn-name { font-size: 1.7rem; }
-  .vn-avatar { width: 48px; height: 48px; }
+}
+
+/* ── Subtitle ── */
+.vn-subtitle {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: rgba(250, 245, 241, 0.72);
+  margin: 0.4rem 0 0;
+}
+
+/* ── Rating row ── */
+.vn-stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--color-accent-gold, #d99a2b);
+}
+
+/* ── Facts (clinic, locality, open today) ── */
+.vn-facts {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.vn-facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-body);
+  font-size: 0.87rem;
+  color: rgba(250, 245, 241, 0.72);
+}
+
+.vn-facts svg { color: var(--color-accent-gold, #d99a2b); flex-shrink: 0; }
+
+.vn-open { color: #1c9d54 !important; font-weight: 600; }
+.vn-open svg { color: #1c9d54 !important; }
+
+.vn-hours {
+  color: rgba(250, 245, 241, 0.65);
+  font-weight: 400;
+  margin-left: 0.15rem;
+}
+
+/* ── Species chips ── */
+.vn-species {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.vn-species li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.13rem 0.5rem;
+  border-radius: 50px;
+  background: rgba(250, 245, 241, 0.12);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-bg-cream, #faf5f1);
+}
+
+/* ── Secondary CTA ── */
+.vn-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.5rem;
+  border-radius: 50px;
+  border: 1.5px solid var(--color-primary-forest, #001c10);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-primary-forest, #001c10);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.vn-profile-btn:hover {
+  background: var(--color-primary-forest, #001c10);
+  color: #fff;
+}
+
+.vn-book-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  text-decoration: none !important;
+}
+
+/* ── Previous / Next ── */
+.vn-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  margin-top: 1.8rem;
+}
+
+.vn-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  border-radius: 50px;
+  border: 1px solid rgba(0, 28, 16, 0.18);
+  background: #fff;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-default, #1a2a1a);
+  cursor: pointer;
+}
+
+.vn-step:hover { border-color: var(--color-accent-gold, #d99a2b); }
+
+.vn-count {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: rgba(250, 245, 241, 0.65);
+  min-width: 46px;
+  text-align: center;
+}
+
+@media (max-width: 575px) {
+  .vn-nav { gap: 0.5rem; }
+  .vn-step { padding: 0.4rem 0.7rem; font-size: 0.78rem; }
+  .vn-facts li { justify-content: center; }
+  .vn-species { justify-content: center; }
+  .vn-profile-btn { width: 100%; }
 }

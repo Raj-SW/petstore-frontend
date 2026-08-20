@@ -46,15 +46,30 @@ const PROS = [
     _id: "p1",
     name: "Anisha Ramgoolam",
     role: "veterinarian",
-    professionalInfo: { specialization: "Small-animal surgery", rating: 4.9, experience: 12 },
+    address: "12 Royal Road, Curepipe",
+    phoneNumber: "52001001",
+    professionalInfo: {
+      specialization: "Small-animal surgery",
+      rating: 4.9,
+      reviewCount: 184,
+      experience: 12,
+      clinicName: "ABC Veterinary Clinic",
+      speciesTreated: ["Dogs", "Cats", "Birds"],
+      // Every weekday open, so "Available Today" is deterministic whenever
+      // the suite runs.
+      availability: Object.fromEntries(
+        ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+          .map((d) => [d, { startTime: "08:00", endTime: "17:00", isAvailable: true }])
+      ),
+    },
     profileImage: { url: "https://img/anisha.jpg" },
   },
   {
     _id: "p2",
     name: "Kevin Chan",
-    role: "groomer",
+    role: "veterinarian",
     // flattened shape + no image + no rating: exercises normalizer and fallbacks
-    specialization: "Show grooming",
+    specialization: "Exotic medicine",
   },
 ];
 
@@ -64,75 +79,102 @@ beforeEach(() => {
 });
 
 describe("VetNetworkSection (spotlight)", () => {
-  it("fetches top-rated professionals and shows the first in the spotlight", async () => {
+  it("fetches veterinarians only and shows the first in the spotlight", async () => {
     render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
     expect(await screen.findByText("Anisha Ramgoolam")).toBeInTheDocument();
+    // Vets only — an unfiltered top-by-rating list is mostly groomers/trainers,
+    // which contradicts the section title.
     expect(professionalsApi.getProfessionals).toHaveBeenCalledWith({
-      limit: 4,
+      role: "veterinarian",
+      limit: 12,
       sortBy: "professionalInfo.rating",
       sortOrder: "desc",
     });
-    expect(screen.getByText(/Veterinarian/i)).toBeInTheDocument();
-    expect(screen.getByText(/4\.9/)).toBeInTheDocument();
     expect(screen.getByText(/Small-animal surgery/)).toBeInTheDocument();
-    expect(screen.getByText(/12 yrs experience/)).toBeInTheDocument();
   });
 
-  it("renders one avatar button per professional and switches spotlight on click", async () => {
+  it("renders the new heading and its supporting line", async () => {
     render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
     await screen.findByText("Anisha Ramgoolam");
-    const avatars = screen.getAllByRole("button", { name: /^(Anisha Ramgoolam|Kevin Chan)$/ });
-    expect(avatars).toHaveLength(2);
-    fireEvent.click(screen.getByRole("button", { name: "Kevin Chan" }));
-    expect(await screen.findByText("Kevin Chan")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Kevin Chan" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText(/Show grooming/)).toBeInTheDocument();
+    expect(screen.getByText("Find a Veterinarian You Can Trust")).toBeInTheDocument();
+    expect(screen.getByText("Discover trusted veterinarians across Mauritius.")).toBeInTheDocument();
   });
 
-  it("shows initials monogram when the active professional has no photo", async () => {
+  it("shows rating with review count, clinic, locality and today's hours", async () => {
     render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
     await screen.findByText("Anisha Ramgoolam");
-    fireEvent.click(screen.getByRole("button", { name: "Kevin Chan" }));
-    await screen.findByText("Kevin Chan");
-    // portrait monogram (KC) — avatar rail also shows initials for him
-    expect(screen.getAllByText("KC").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/4\.9 \(184 Reviews\)/)).toBeInTheDocument();
+    expect(screen.getByText("ABC Veterinary Clinic")).toBeInTheDocument();
+    // Locality only — the street part of the address is noise on a card.
+    expect(screen.getByText("Curepipe")).toBeInTheDocument();
+    expect(screen.getByText(/Available Today/)).toBeInTheDocument();
+    expect(screen.getByText("08:00 – 17:00")).toBeInTheDocument();
   });
 
-  it("omits the star rating when rating is 0/missing", async () => {
+  it("lists the species the vet treats", async () => {
     render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
     await screen.findByText("Anisha Ramgoolam");
-    fireEvent.click(screen.getByRole("button", { name: "Kevin Chan" }));
-    await screen.findByText("Kevin Chan");
-    const eyebrow = screen.getByTestId("vn-eyebrow");
-    expect(eyebrow.textContent).toMatch(/Groomer/i);
-    // the rating is rendered as "N.N" next to a star icon — absence of the
-    // number is the real signal (the star is an svg with no text content)
-    expect(eyebrow.textContent).not.toMatch(/\d\.\d/);
+    ["Dogs", "Cats", "Birds"].forEach((sp) =>
+      expect(screen.getByText(sp)).toBeInTheDocument()
+    );
   });
 
-  it("Book CTA navigates to the professional detail page", async () => {
+  it("offers both CTAs — Book Appointment dials the vet, View Profile navigates", async () => {
     render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
     await screen.findByText("Anisha Ramgoolam");
-    fireEvent.click(screen.getByRole("button", { name: /Book with Anisha/i }));
+
+    expect(screen.getByRole("link", { name: /Book Appointment/i }))
+      .toHaveAttribute("href", "tel:52001001");
+
+    fireEvent.click(screen.getByRole("button", { name: /View Profile/i }));
     expect(mockNavigate).toHaveBeenCalledWith("/appointments/professional/p1");
+  });
+
+  it("falls back to WhatsApp when the vet has no phone number", async () => {
+    professionalsApi.getProfessionals.mockResolvedValue({ data: [PROS[1]] });
+    render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
+    await screen.findByText("Kevin Chan");
+    expect(screen.getByRole("link", { name: /Book Appointment/i }).getAttribute("href"))
+      .toMatch(/wa\.me/);
+  });
+
+  it("steps through vets with Previous / Next", async () => {
+    render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
+    await screen.findByText("Anisha Ramgoolam");
+    expect(screen.getByText("1 / 2")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Next Vet/i }));
+    expect(await screen.findByText("Kevin Chan")).toBeInTheDocument();
+    expect(screen.getByText("2 / 2")).toBeInTheDocument();
+
+    // Wraps around rather than dead-ending.
+    fireEvent.click(screen.getByRole("button", { name: /Next Vet/i }));
+    expect(await screen.findByText("Anisha Ramgoolam")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Previous Vet/i }));
+    expect(await screen.findByText("Kevin Chan")).toBeInTheDocument();
+  });
+
+  it("hides Previous / Next when there is only one vet", async () => {
+    professionalsApi.getProfessionals.mockResolvedValue({ data: [PROS[0]] });
+    render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
+    await screen.findByText("Anisha Ramgoolam");
+    expect(screen.queryByRole("button", { name: /Next Vet/i })).toBeNull();
+  });
+
+  it("degrades gracefully for a vet with no photo, rating, clinic or hours", async () => {
+    professionalsApi.getProfessionals.mockResolvedValue({ data: [PROS[1]] });
+    render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
+    await screen.findByText("Kevin Chan");
+    expect(screen.getByText("KC")).toBeInTheDocument();       // monogram
+    expect(screen.queryByTestId("vn-eyebrow")).toBeNull();     // no 0-star row
+    expect(screen.queryByText(/Available Today/)).toBeNull();
+    expect(screen.getByText(/Exotic medicine/)).toBeInTheDocument();
   });
 
   it("renders nothing when the API returns no professionals", async () => {
     professionalsApi.getProfessionals.mockResolvedValue({ data: [] });
     const { container } = render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
     await waitFor(() => expect(container.firstChild).toBeNull());
-  });
-
-  it("skips the Dr. honorific in the Book CTA", async () => {
-    professionalsApi.getProfessionals.mockResolvedValue({
-      data: [{
-        _id: "p9",
-        name: "Dr. Sara Naidoo",
-        role: "veterinarian",
-        professionalInfo: { specialization: "Dentistry", rating: 5, experience: 3 },
-      }],
-    });
-    render(<MemoryRouter><VetNetworkSection /></MemoryRouter>);
-    expect(await screen.findByRole("button", { name: "Book with Sara" })).toBeInTheDocument();
   });
 });

@@ -32,6 +32,8 @@ const AdminProfessionalForm = () => {
 
   const [role, setRole] = useState("veterinarian");
   const [specialization, setSpecialization] = useState("");
+  const [clinicName, setClinicName] = useState("");
+  const [speciesTreated, setSpeciesTreated] = useState("");
   const [experience, setExperience] = useState("");
   const [qualifications, setQualifications] = useState("");
   const [bio, setBio] = useState("");
@@ -46,6 +48,8 @@ const AdminProfessionalForm = () => {
       setRole(p.role || "veterinarian");
       const info = p.professionalInfo || {};
       setSpecialization(info.specialization || "");
+      setClinicName(info.clinicName || "");
+      setSpeciesTreated((info.speciesTreated || []).join(", "));
       setExperience(info.experience ?? "");
       setQualifications((info.qualifications || []).join(", "));
       setBio(info.bio || "");
@@ -73,6 +77,8 @@ const AdminProfessionalForm = () => {
 
   const buildProfessionalInfo = () => ({
     specialization: specialization.trim(),
+    clinicName: clinicName.trim(),
+    speciesTreated: speciesTreated.split(',').map((v) => v.trim()).filter(Boolean),
     experience: Number(experience),
     qualifications: qualifications.split(",").map((q) => q.trim()).filter(Boolean),
     bio: bio.trim(),
@@ -245,6 +251,26 @@ const AdminProfessionalForm = () => {
             <label htmlFor="f-spec">Specialization</label>
             <input id="f-spec" value={specialization} onChange={(e) => setSpecialization(e.target.value)} />
             {errors.specialization && <p className="apf-error">{errors.specialization}</p>}
+          </div>
+
+          <div className="apf-field">
+            <label htmlFor="f-clinic">Clinic Name</label>
+            <input
+              id="f-clinic"
+              value={clinicName}
+              onChange={(e) => setClinicName(e.target.value)}
+              placeholder="e.g. ABC Veterinary Clinic"
+            />
+          </div>
+
+          <div className="apf-field">
+            <label htmlFor="f-species">Species Treated (comma-separated)</label>
+            <input
+              id="f-species"
+              value={speciesTreated}
+              onChange={(e) => setSpeciesTreated(e.target.value)}
+              placeholder="e.g. Dogs, Cats, Birds, Rabbits"
+            />
           </div>
 
           <div className="apf-field">

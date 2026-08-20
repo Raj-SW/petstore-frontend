@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { FiMail, FiPhone, FiArrowLeft, FiAward, FiClock, FiCheckCircle } from "react-icons/fi";
+import {
+  FiMail, FiPhone, FiArrowLeft, FiAward, FiClock, FiCheckCircle,
+  FiMapPin, FiStar, FiHome, FiNavigation, FiMessageCircle,
+} from "react-icons/fi";
+import { WHATSAPP_NUMBER } from "@/Components/AppointmentModal/AppointmentModal";
 import BackButton from "@/Components/HelperComponents/BackButton/BackButton";
 import { RichTextRenderer } from "@/Components/RichText";
 import professionalsApi from "../../Services/api/professionalsApi";
@@ -28,6 +32,10 @@ const availabilityRows = (availability) => {
       hours: `${availability[d].startTime || "—"} – ${availability[d].endTime || "—"}`,
     }));
 };
+
+// Google Maps needs no API key for a plain search query.
+const directionsUrl = (address) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
 const ProfessionalDetailPage = () => {
   const { id } = useParams();
@@ -70,6 +78,12 @@ const ProfessionalDetailPage = () => {
   const services = pro.services || [];
   const availRows = availabilityRows(pro.availability);
   const availText = typeof pro.availability === "string" ? pro.availability : null;
+  const rating = Number(pro.rating) || 0;
+  const reviewCount = Number(pro.reviewCount) || 0;
+  const species = pro.speciesTreated || [];
+  // The API returns `phoneNumber`; this page read `pro.phone`, so the contact
+  // line never rendered for anyone.
+  const phone = pro.phoneNumber || pro.phone || "";
 
   return (
     <div className="pd-page">
@@ -88,15 +102,60 @@ const ProfessionalDetailPage = () => {
           <img src={pro.profileImage?.url || avatarUrl(pro.name)} alt={pro.name} className="pd-avatar" />
           <span className="pd-role">{roleLabel}</span>
           <h1 className="pd-name">{pro.name}</h1>
+          {rating > 0 && (
+            <p className="pd-rating">
+              <span className="pd-stars" aria-hidden="true">
+                {Array.from({ length: 5 }, (_, i) => <FiStar key={i} />)}
+              </span>
+              {rating.toFixed(1)}
+              {reviewCount > 0 && ` (${reviewCount} Reviews)`}
+            </p>
+          )}
           {specialty && <p className="pd-specialty">{specialty}</p>}
+          {pro.clinicName && (
+            <p className="pd-clinic"><FiHome /> {pro.clinicName}</p>
+          )}
+          {pro.address && (
+            <p className="pd-address"><FiMapPin /> {pro.address}</p>
+          )}
           {pro.experience != null && (
             <p className="pd-experience"><FiClock /> {pro.experience} years experience</p>
           )}
 
+          {species.length > 0 && (
+            <ul className="pd-species">
+              {species.map((sp) => <li key={sp}>{sp}</li>)}
+            </ul>
+          )}
+
           <div className="pd-contact">
             {pro.email && <a className="pd-contact-line" href={`mailto:${pro.email}`}><FiMail /> {pro.email}</a>}
-            {pro.phone && <a className="pd-contact-line" href={`tel:${pro.phone}`}><FiPhone /> {pro.phone}</a>}
-            <Link to="/contact" className="pd-cta">Get in touch</Link>
+            {phone && <a className="pd-contact-line" href={`tel:${phone}`}><FiPhone /> {phone}</a>}
+
+            <div className="pd-cta-row">
+              {phone && (
+                <a className="pd-cta" href={`tel:${phone}`}><FiPhone /> Call Clinic</a>
+              )}
+              <a
+                className="pd-cta pd-cta--outline"
+                href={`https://wa.me/${(phone || WHATSAPP_NUMBER).replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FiMessageCircle /> WhatsApp
+              </a>
+              {pro.address && (
+                <a
+                  className="pd-cta pd-cta--outline"
+                  href={directionsUrl(pro.address)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <FiNavigation /> Get Directions
+                </a>
+              )}
+            </div>
+            <Link to="/contact" className="pd-contact-link">Get in touch</Link>
           </div>
         </aside>
 
