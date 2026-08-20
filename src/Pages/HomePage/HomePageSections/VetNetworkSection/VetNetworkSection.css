@@ -33,8 +33,8 @@
 }
 
 .vn-portrait {
-  width: 300px; height: 340px;
-  border-radius: 150px 150px 16px 16px;
+  width: 320px; height: 320px;
+  border-radius: 50%;
   border: 2px solid var(--color-accent-gold, #d99a2b);
   outline: 1px solid rgba(217, 154, 43, 0.35);
   outline-offset: 6px;
@@ -96,14 +96,14 @@
 /* Tablet 641–1023px: keep two columns, tighten */
 @media (max-width: 1023px) {
   .vn-spotlight { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 2rem; }
-  .vn-portrait { width: 220px; height: 250px; border-radius: 110px 110px 12px 12px; }
+  .vn-portrait { width: 230px; height: 230px; }
   .vn-name { font-size: clamp(1.8rem, 3.5vw, 2.4rem); }
 }
 
 /* Phone ≤640px: single centered column */
 @media (max-width: 640px) {
   .vn-spotlight { grid-template-columns: 1fr; gap: 1.5rem; min-height: 0; }
-  .vn-portrait { width: 220px; height: 250px; }
+  .vn-portrait { width: 210px; height: 210px; }
   .vn-bio { text-align: center; }
   .vn-eyebrow, .vn-actions { justify-content: center; }
   .vn-actions { flex-direction: column; align-items: stretch; }
@@ -113,7 +113,7 @@
 
 /* Small phone ≤380px */
 @media (max-width: 380px) {
-  .vn-portrait { width: 180px; height: 205px; border-radius: 90px 90px 12px 12px; }
+  .vn-portrait { width: 180px; height: 180px; }
   .vn-name { font-size: 1.7rem; }
 }
 
@@ -217,12 +217,19 @@
 }
 
 /* ── Previous / Next ── */
+.vn-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.1rem;
+  margin-top: 1.8rem;
+  flex-wrap: wrap;
+}
+
 .vn-nav {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 1.1rem;
-  margin-top: 1.8rem;
 }
 
 .vn-step {
@@ -251,6 +258,7 @@
 }
 
 @media (max-width: 575px) {
+  .vn-footer { flex-direction: column-reverse; justify-content: center; gap: 0.9rem; }
   .vn-nav { gap: 0.5rem; }
   .vn-step { padding: 0.4rem 0.7rem; font-size: 0.78rem; }
   .vn-facts li { justify-content: center; }

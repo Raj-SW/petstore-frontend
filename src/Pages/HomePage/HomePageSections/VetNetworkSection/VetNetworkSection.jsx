@@ -240,23 +240,24 @@ const VetNetworkSection = () => {
             </AnimatePresence>
           </div>
 
-          {professionals.length > 1 && (
-            <div className="vn-nav">
-              <button type="button" className="vn-step" onClick={() => step(-1)}>
-                <FaArrowLeft size={12} aria-hidden="true" /> Previous Vet
-              </button>
-              <span className="vn-count">
-                {active + 1} / {professionals.length}
-              </span>
-              <button type="button" className="vn-step" onClick={() => step(1)}>
-                Next Vet <FaArrowRight size={12} aria-hidden="true" />
-              </button>
-            </div>
-          )}
-
-          <Link to="/appointments" className="vn-all-link">
-            View all professionals <FaArrowRight size={11} aria-hidden="true" />
-          </Link>
+          <div className="vn-footer">
+            <Link to="/appointments" className="vn-all-link">
+              View all professionals <FaArrowRight size={11} aria-hidden="true" />
+            </Link>
+            {professionals.length > 1 && (
+              <div className="vn-nav">
+                <button type="button" className="vn-step" onClick={() => step(-1)}>
+                  <FaArrowLeft size={12} aria-hidden="true" /> Previous Vet
+                </button>
+                <span className="vn-count">
+                  {active + 1} / {professionals.length}
+                </span>
+                <button type="button" className="vn-step" onClick={() => step(1)}>
+                  Next Vet <FaArrowRight size={12} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
         </motion.div>
       )}
     </section>
