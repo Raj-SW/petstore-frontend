@@ -30,8 +30,8 @@ const HomePage = () => {
       <StatsSection />
       <FeaturedProductSection />
       <FaqSection />
-      <FinalCtaStrip />
       <EngagementSection />
+      <FinalCtaStrip />
     </>
   );
 };
