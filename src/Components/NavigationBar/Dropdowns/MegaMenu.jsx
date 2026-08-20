@@ -20,23 +20,30 @@ const MegaMenu = ({ open, onClose, items, ariaLabel, onAction }) => {
     if (open) setActiveKey(items[0]?.key);
   }, [open, items]);
 
-  // The panel is centred under its trigger, so a trigger near the window edge
-  // pushes it off-screen. Nudge it back with margin — not transform, which
-  // framer-motion animates.
+  // Centre the panel under its trigger and keep it inside the viewport, both
+  // via marginLeft. `transform` cannot be used for either: framer-motion writes
+  // its own inline transform for the open animation, which silently replaces a
+  // CSS `translateX(-50%)` — the panel was never actually centred, and the old
+  // clamp then measured a mid-animation `scale(0.98)` box and under-corrected,
+  // so triggers near the right edge (the account menu) were clipped.
   useLayoutEffect(() => {
     const el = menuRef.current;
-    if (!open || !el) return undefined;
-    const clamp = () => {
-      el.style.marginLeft = "0px";
-      const { left, right } = el.getBoundingClientRect();
-      const overflowRight = right - (window.innerWidth - EDGE_MARGIN);
-      const overflowLeft = EDGE_MARGIN - left;
-      if (overflowRight > 0) el.style.marginLeft = `${-overflowRight}px`;
-      else if (overflowLeft > 0) el.style.marginLeft = `${overflowLeft}px`;
+    const wrap = el?.parentElement;
+    if (!open || !el || !wrap) return undefined;
+    const place = () => {
+      // offsetWidth is the layout width — unaffected by framer's transform.
+      const width = el.offsetWidth;
+      const wrapRect = wrap.getBoundingClientRect();
+      // Where `left: 50%` puts the panel's left edge before any margin.
+      const anchor = wrapRect.left + wrapRect.width / 2;
+      const rightLimit = window.innerWidth - EDGE_MARGIN - width;
+      const centred = anchor - width / 2;
+      const placed = Math.min(Math.max(centred, EDGE_MARGIN), Math.max(EDGE_MARGIN, rightLimit));
+      el.style.marginLeft = `${placed - anchor}px`;
     };
-    clamp();
-    window.addEventListener("resize", clamp);
-    return () => window.removeEventListener("resize", clamp);
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
   }, [open, items]);
 
   const active = items.find((i) => i.key === activeKey) ?? items[0];

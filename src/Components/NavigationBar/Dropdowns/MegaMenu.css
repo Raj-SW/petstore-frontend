@@ -8,7 +8,8 @@
   position: absolute;
   top: calc(100% + 10px);
   left: 50%;
-  transform: translateX(-50%);
+  /* Centring is applied as marginLeft in MegaMenu.jsx, not translateX(-50%):
+     framer-motion writes an inline transform here and would overwrite it. */
   display: flex;
   gap: 0.75rem;
   min-width: 620px;
