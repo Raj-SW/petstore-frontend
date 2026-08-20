@@ -83,15 +83,7 @@
   transition: background 0.2s ease;
 }
 .vn-book-btn:hover { background: #c48a24; }
-.vn-all-link {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  font-family: var(--font-body); font-size: 0.88rem; font-weight: 600;
-  color: var(--color-bg-cream, #faf5f1);
-  background: none; border: none; cursor: pointer; padding: 0.5rem 0;
-  text-decoration: none !important;
-  opacity: 0.85; transition: opacity 0.2s ease, gap 0.2s ease;
-}
-.vn-all-link:hover { opacity: 1; gap: 0.6rem; }
+.vn-all-link { text-decoration: none !important; }
 
 /* Tablet 641–1023px: keep two columns, tighten */
 @media (max-width: 1023px) {
@@ -186,26 +178,31 @@
 }
 
 /* ── Secondary CTA ── */
-.vn-profile-btn {
+/* Outline pill on the section's dark forest ground — cream, not forest, or it
+   is invisible against the background. Shared by the View Profile button and
+   the View all professionals link. */
+.vn-profile-btn,
+.vn-all-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
   padding: 0.62rem 1.5rem;
   border-radius: 50px;
-  border: 1.5px solid var(--color-primary-forest, #001c10);
+  border: 1.5px solid var(--color-bg-cream, #faf5f1);
   background: transparent;
   font-family: var(--font-body);
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--color-primary-forest, #001c10);
+  color: var(--color-bg-cream, #faf5f1);
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.vn-profile-btn:hover {
-  background: var(--color-primary-forest, #001c10);
-  color: #fff;
+.vn-profile-btn:hover,
+.vn-all-link:hover {
+  background: var(--color-bg-cream, #faf5f1);
+  color: var(--color-primary-forest, #001c10);
 }
 
 .vn-book-btn {
