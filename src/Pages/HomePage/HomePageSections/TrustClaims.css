@@ -3,7 +3,7 @@
    figures. Editorial line: typography, not an icon grid.
    ================================================ */
 
-.tc-wrap { max-width: 1000px; margin: 0 auto; padding: 0 1.5rem; }
+.tc-wrap { max-width: 1000px; margin: 0 auto; padding: 0 1.5rem; text-align: center; }
 
 /* ── A. Editorial line ── */
 .tc-line {
