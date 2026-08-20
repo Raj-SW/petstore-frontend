@@ -40,7 +40,7 @@ const SERVICES = [
     image: imgVeterinary,
     href: "/appointments?tab=veterinarians",
     desc: "Comprehensive health checks, vaccinations, diagnostics and emergency care from certified veterinarians.",
-    features: ["Annual wellness exams", "Vaccinations & preventive care", "24/7 emergency support"],
+    features: ["Annual wellness exams", "Vaccinations & preventive care", "Urgent care guidance"],
   },
   {
     key: "import",
@@ -107,7 +107,7 @@ const SERVICES = [
 const STATS = [
   { value: "4.2M+", label: "Pets Rehomed" },
   { value: "6.8M+", label: "Pets Adopted" },
-  { value: "500+",  label: "Professionals" },
+  { value: "100+",  label: "Professionals" },
   { value: "98%",   label: "Satisfaction Rate" },
 ];
 

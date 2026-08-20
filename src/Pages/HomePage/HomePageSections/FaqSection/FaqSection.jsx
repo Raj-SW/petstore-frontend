@@ -6,8 +6,8 @@ import "./FaqSection.css";
 
 const FALLBACK_FAQS = [
   {
-    q: "Do you offer 24/7 emergency veterinary care?",
-    a: "Yes. Our veterinary team is on call around the clock for urgent and emergency cases. Call our hotline any time and we'll guide you through the next steps and arrange immediate care.",
+    q: "What should I do if my pet needs urgent care?",
+    a: "If you're concerned that your pet needs urgent attention, contact us as soon as possible. We'll advise you on availability and the most appropriate next step. Some urgent cases may require care at a veterinary facility rather than a home visit.",
   },
   {
     q: "How do I book an appointment?",

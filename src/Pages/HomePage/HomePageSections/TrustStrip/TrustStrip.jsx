@@ -74,7 +74,7 @@ const TrustStrip = () => {
   const STATS = [
     { key: "reviews", value: countLabel, label: "Google Reviews" },
     { key: "pets", value: "100+", label: "Happy Pets Treated" },
-    { key: "mobile", value: "24/7", label: "Mobile Vet Available" },
+    { key: "mobile", value: "On Request", label: "Mobile Vet Visits" },
     { key: "travel", value: "International", label: "Pet Travel Support" },
   ];
 

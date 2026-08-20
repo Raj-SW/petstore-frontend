@@ -31,6 +31,6 @@ describe("TrustStrip", () => {
     stubReducedMotion();
     render(<TrustStrip />);
     expect(await screen.findByText(/Happy Pets Treated/i)).toBeInTheDocument();
-    expect(screen.getByText(/Mobile Vet Available/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mobile Vet Visits/i)).toBeInTheDocument();
   });
 });
