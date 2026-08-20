@@ -1,12 +1,17 @@
 import { useRef, useState } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   FaStethoscope,
-  FaHome,
-  FaPlane,
+  FaTruck,
+  FaGlobeAmericas,
   FaShoppingBag,
   FaPaw,
+  FaArrowRight,
+  FaShieldAlt,
+  FaUsers,
+  FaAward,
+  FaLock,
 } from "react-icons/fa";
 // Re-encoded as WebP — originals were 2MB+ PNGs (a poor lossless format choice
 // for photographic content) at the same pixel dimensions.
@@ -14,59 +19,66 @@ import imgVeterinary from "../../../assets/Services Sections Assets/veterinary-s
 import imgHomeVisits from "../../../assets/Services Sections Assets/boarding-service.webp";
 import imgPetTravel from "../../../assets/ExportImport/catflying.webp";
 import imgShop from "../../../assets/NavigationBarAssets/PetStore/img1.webp";
+import AppointmentModal, {
+  BOOKING_PRESET,
+  MOBILE_VET_PRESET,
+} from "../../../Components/AppointmentModal/AppointmentModal";
 import "./ServicesSection.css";
 
+const EASE = [0.25, 0.46, 0.45, 0.94];
+
+// Each card either navigates (`href`) or opens a booking modal (`preset`) —
+// the two booking cards reuse the same modal the hero CTAs open.
 const SERVICES = [
   {
     key: "vet",
-    status: "live",
     label: "Veterinary Care",
+    blurb: "Trusted medical care from experienced veterinarians.",
+    cta: "Book Appointment",
     icon: FaStethoscope,
     image: imgVeterinary,
-    href: "/appointments?tab=veterinarians",
-    gridClass: "sc-vet",
-    delay: 0.05,
+    preset: BOOKING_PRESET,
   },
   {
-    key: "home-visits",
-    status: "live",
-    label: "Home Visits",
-    icon: FaHome,
+    key: "mobile-vet",
+    label: "Mobile Veterinary Care",
+    blurb: "Professional veterinary care delivered to your doorstep.",
+    cta: "Book Home Visit",
+    icon: FaTruck,
     image: imgHomeVisits,
-    href: "/appointments",
-    gridClass: "sc-home-visits",
-    delay: 0.1,
+    preset: MOBILE_VET_PRESET,
   },
   {
-    key: "pet-relocation",
-    status: "live",
-    label: "Pet Relocation",
-    icon: FaPlane,
+    key: "pet-travel",
+    label: "International Pet Travel",
+    blurb: "Helping pets travel safely across the world.",
+    cta: "Learn More",
+    icon: FaGlobeAmericas,
     image: imgPetTravel,
     href: "/import-export-service",
-    gridClass: "sc-pet-relocation",
-    delay: 0.15,
   },
   {
-    key: "shop",
-    status: "live",
-    label: "Shop",
+    key: "pet-store",
+    label: "Pet Store",
+    blurb: "Premium food, toys and essentials carefully selected for your pet.",
+    cta: "Start Shopping",
     icon: FaShoppingBag,
     image: imgShop,
     href: "/petshop",
-    gridClass: "sc-shop",
-    delay: 0.2,
   },
 ];
 
-const ServiceCard = ({ label, icon: Icon, image, href, status = "live", delay }) => {
-  const navigate = useNavigate();
+const TRUST = [
+  { key: "licensed", icon: FaShieldAlt, top: "Licensed", bottom: "Veterinarians" },
+  { key: "trusted", icon: FaUsers, top: "Trusted by", bottom: "Pet Owners" },
+  { key: "relocation", icon: FaGlobeAmericas, top: "International", bottom: "Relocation Support" },
+  { key: "quality", icon: FaAward, top: "Quality", bottom: "Pet Products" },
+  { key: "secure", icon: FaLock, top: "Secure Online", bottom: "Shopping" },
+];
+
+const ServiceCard = ({ label, blurb, cta, icon: Icon, image, onActivate, index }) => {
   const cardRef = useRef(null);
   const inView = useInView(cardRef, { once: true, amount: 0.15 });
-  const [hovered, setHovered] = useState(false);
-  const comingSoon = status === "coming-soon";
-
-  const go = () => { if (!comingSoon) navigate(href); };
 
   return (
     <motion.div
@@ -74,79 +86,39 @@ const ServiceCard = ({ label, icon: Icon, image, href, status = "live", delay })
       className="service-card"
       initial={{ opacity: 0, y: 40 }}
       animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-      transition={{ duration: 0.55, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      whileHover={{ scale: 1.025, boxShadow: "0 24px 52px rgba(0,28,16,0.28)" }}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      onClick={go}
-      style={comingSoon ? { cursor: "default" } : undefined}
+      transition={{ duration: 0.55, delay: 0.05 * index, ease: EASE }}
+      whileHover={{ y: -6, boxShadow: "0 22px 44px rgba(0,28,16,0.16)" }}
     >
-      <img src={image} alt={label} className="sc-image" loading="lazy" />
-
-      <div className="sc-bottom-gradient" />
-
-      {comingSoon && (
-        <span
-          style={{
-            position: "absolute", top: 12, left: 12, zIndex: 4,
-            background: "#D99A2B", color: "#001C10",
-            fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.05em",
-            textTransform: "uppercase", padding: "0.26rem 0.6rem", borderRadius: 999,
-            boxShadow: "0 4px 12px rgba(0,28,16,0.2)",
-          }}
-        >
-          Coming Soon
+      <div className="sc-media">
+        <img src={image} alt={label} className="sc-image" loading="lazy" />
+        <span className="sc-icon-badge" aria-hidden="true">
+          <Icon size={17} />
         </span>
-      )}
-
-      <div className="sc-label-row">
-        <div className="sc-icon-badge">
-          <Icon size={16} />
-        </div>
-        <span className="sc-title">{label}</span>
       </div>
 
-      <AnimatePresence>
-        {hovered && (
-          <motion.div
-            className="sc-hover-overlay"
-            initial={{ opacity: 0, y: "100%" }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: "100%" }}
-            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {comingSoon ? (
-              <span
-                className="sc-view-btn"
-                style={{ opacity: 0.7, cursor: "default" }}
-                aria-disabled="true"
-              >
-                Coming Soon
-              </span>
-            ) : (
-              <motion.button
-                className="sc-view-btn"
-                onClick={() => navigate(href)}
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.96 }}
-              >
-                View Details →
-              </motion.button>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="sc-body">
+        <h3 className="sc-title">{label}</h3>
+        <p className="sc-blurb">{blurb}</p>
+        <button type="button" className="sc-cta" onClick={onActivate}>
+          {cta}
+          <FaArrowRight size={12} aria-hidden="true" />
+        </button>
+      </div>
     </motion.div>
   );
 };
 
 const ServicesSection = () => {
+  const navigate = useNavigate();
   const headerRef = useRef(null);
   const headerInView = useInView(headerRef, { once: true, amount: 0.4 });
+  const [modalPreset, setModalPreset] = useState(null);
 
   return (
     <section className="services-section">
+      {/* Barely-there paw wash — decorative only. */}
+      <div className="services-paw-bg" aria-hidden="true" />
+
       <motion.div
         ref={headerRef}
         className="services-header"
@@ -157,22 +129,57 @@ const ServicesSection = () => {
         <div className="services-header-deco">
           <span className="deco-line" />
           <FaPaw className="deco-paw" />
+          <span className="services-eyebrow">Welcome to the Home of Pet Care</span>
+          <FaPaw className="deco-paw" />
           <span className="deco-line" />
         </div>
-        <h2 className="services-title">WELCOME TO THE HOME OF PET CARE</h2>
+
+        <h2 className="services-title">
+          Everything Your Pet Needs.
+          <br />
+          One Trusted Platform.
+        </h2>
+
         <p className="services-subtitle">
-          Complete care for{" "}
-          <span className="services-subtitle-script">happy pets</span>
+          Healthcare, shopping, relocation and expert advice — all designed
+          around your pet.
+        </p>
+
+        <p className="services-intro">
+          Whether you&rsquo;re welcoming a new puppy, caring for a senior
+          companion, shopping for essentials or relocating overseas, VitalPaws
+          brings every important service together in one trusted place.
         </p>
       </motion.div>
 
       <div className="services-grid">
-        {SERVICES.map(({ key, ...serviceProps }) => (
-          <div key={key} className={`sc-grid-item ${serviceProps.gridClass}`}>
-            <ServiceCard {...serviceProps} />
-          </div>
+        {SERVICES.map(({ key, href, preset, ...card }, i) => (
+          <ServiceCard
+            key={key}
+            index={i}
+            {...card}
+            onActivate={() => (preset ? setModalPreset(preset) : navigate(href))}
+          />
         ))}
       </div>
+
+      <ul className="services-trust">
+        {TRUST.map(({ key, icon: Icon, top, bottom }) => (
+          <li key={key} className="st-item">
+            <Icon size={17} className="st-icon" aria-hidden="true" />
+            <span className="st-text">
+              <span className="st-top">{top}</span>
+              <span className="st-bottom">{bottom}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <AppointmentModal
+        open={Boolean(modalPreset)}
+        onClose={() => setModalPreset(null)}
+        preset={modalPreset}
+      />
     </section>
   );
 };

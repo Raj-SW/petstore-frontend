@@ -1,20 +1,39 @@
 /* ================================================
-   Services Section
-   Asymmetric 3-col grid with hover overlay cards
+   Services Section — "Everything Your Pet Needs"
+   Four ecosystem cards + trust row on a paw wash
    ================================================ */
 
 .services-section {
+  position: relative;
   background-color: var(--color-bg-cream);
   padding-top: 4rem;
   padding-bottom: 4rem;
   overflow-x: hidden;
 }
 
+/* Tiled paw wash. Inline SVG so there is no asset to ship or cache; the
+   opacity lives in the fill so the tile itself needs no extra layer. */
+.services-paw-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%23001c10' fill-opacity='0.028'%3E%3Cellipse cx='38' cy='46' rx='6' ry='8'/%3E%3Cellipse cx='54' cy='36' rx='6' ry='8'/%3E%3Cellipse cx='71' cy='38' rx='6' ry='8'/%3E%3Cellipse cx='84' cy='50' rx='6' ry='8'/%3E%3Cellipse cx='60' cy='68' rx='17' ry='14'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 190px 190px;
+}
+
+/* Everything above the wash. */
+.services-header,
+.services-grid,
+.services-trust {
+  position: relative;
+  z-index: 1;
+}
+
 /* ── Section Header ── */
 
 .services-header {
   text-align: center;
-  margin-bottom: 2.8rem;
+  margin-bottom: 2.6rem;
   padding: 0 1rem;
 }
 
@@ -22,83 +41,91 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  margin-bottom: 0.55rem;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
 }
 
 .deco-line {
   display: block;
-  width: 72px;
+  width: 54px;
   height: 1.5px;
   background-color: var(--color-accent-gold);
   border-radius: 2px;
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 .deco-paw {
   color: var(--color-accent-gold);
-  font-size: 1.1rem;
+  font-size: 0.95rem;
+}
+
+.services-eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent-gold);
 }
 
 .services-title {
   font-family: var(--font-display) !important;
-  font-size: 3.5rem;
-  color: var(--color-accent-gold);
-  letter-spacing: 0.1em;
-  margin: 0 0 0.4rem;
-  line-height: 1;
+  font-size: 3rem;
+  color: var(--color-primary-forest);
+  letter-spacing: 0.01em;
+  margin: 0 0 0.7rem;
+  line-height: 1.12;
 }
 
 .services-subtitle {
   font-family: var(--font-body);
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   color: var(--color-text-muted);
-  margin: 0;
+  margin: 0 auto 0.9rem;
+  max-width: 620px;
   line-height: 1.6;
 }
 
-.services-subtitle-script {
-  font-family: var(--font-script) !important;
-  font-size: 2.2rem;
-  color: var(--color-text-default);
-  vertical-align: middle;
+.services-intro {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  margin: 0 auto;
+  max-width: 760px;
+  line-height: 1.7;
+  opacity: 0.9;
 }
 
-/* ── Grid Layout ── */
+/* ── Grid ── */
 
 .services-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: 310px;
-  gap: 1rem;
+  gap: 1.15rem;
   width: min(1200px, 100%);
   margin: 0 auto;
   padding: 0 2rem;
   box-sizing: border-box;
 }
 
-.sc-grid-item {
-  min-height: 0;
-  min-width: 0;
-  height: 100%;
-}
-
 /* ── Service Card ── */
 
 .service-card {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 16px;
   overflow: hidden;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 28, 16, 0.12);
-  display: block;
+  box-shadow: 0 4px 18px rgba(0, 28, 16, 0.09);
+}
+
+.sc-media {
+  position: relative;
+  height: 172px;
+  flex-shrink: 0;
 }
 
 .sc-image {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -106,98 +133,162 @@
   display: block;
 }
 
-.sc-bottom-gradient {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 65%;
-  background: linear-gradient(
-    to top right,
-    rgba(0, 28, 16, 0.92) 0%,
-    rgba(0, 28, 16, 0.55) 38%,
-    transparent 68%
-  );
-  pointer-events: none;
-  z-index: 1;
-}
-
-.sc-label-row {
-  position: absolute;
-  bottom: 1.1rem;
-  left: 1rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.4rem;
-  z-index: 2;
-}
-
+/* Straddles the image/body seam, as in the design. */
 .sc-icon-badge {
-  width: 40px;
-  height: 40px;
+  position: absolute;
+  left: 50%;
+  bottom: -21px;
+  transform: translateX(-50%);
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background-color: var(--color-accent-gold);
+  border: 3px solid #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 28, 16, 0.18);
+}
+
+.sc-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  /* Top padding leaves room for the badge overhang. */
+  padding: 2rem 1.1rem 1.2rem;
+  flex: 1;
 }
 
 .sc-title {
   font-family: var(--font-display) !important;
-  font-size: 1.95rem;
-  color: #fff;
-  letter-spacing: 0.06em;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
-  line-height: 1.05;
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--color-primary-forest);
+  margin: 0 0 0.45rem;
+  line-height: 1.25;
 }
 
-/* ── Hover overlay ── */
+.sc-blurb {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+  margin: 0 0 1.1rem;
+  /* Pushes every CTA to the same baseline regardless of blurb length. */
+  flex: 1;
+}
 
-.sc-hover-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 28, 16, 0.75);
-  display: flex;
+.sc-cta {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  z-index: 3;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.62rem 1rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--color-accent-gold);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--color-accent-gold);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.sc-view-btn {
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--color-primary-forest);
+.sc-cta:hover {
   background-color: var(--color-accent-gold);
-  border: none;
-  border-radius: 50px;
-  padding: 0.7rem 2rem;
-  cursor: pointer;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
+  color: #fff;
+}
+
+/* ── Trust row ── */
+
+.services-trust {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0;
+  width: min(1200px, 100%);
+  margin: 2.2rem auto 0;
+  padding: 1rem 2rem;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
+}
+
+.st-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.15rem 1.6rem;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.st-item + .st-item {
+  border-left: 1px solid rgba(0, 28, 16, 0.12);
+}
+
+.st-icon {
+  color: var(--color-primary-forest);
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.st-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.st-top,
+.st-bottom {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: var(--color-text-default);
+}
+
+.st-top {
+  font-weight: 700;
+}
+
+.st-bottom {
+  color: var(--color-text-muted);
 }
 
 /* ── Responsive ── */
 
 @media (max-width: 1199px) {
-  .services-grid {
-    grid-template-rows: 270px 270px;
+  .services-title {
+    font-size: 2.5rem;
   }
 
-  .sc-title {
-    font-size: 1.7rem;
+  .services-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .st-item {
+    padding: 0.15rem 1rem;
   }
 }
 
-@media (max-width: 991px) {
-  .services-grid {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 250px);
-    padding: 0 1.5rem;
+@media (max-width: 767px) {
+  .services-trust {
+    gap: 0.7rem 0;
+  }
+
+  .st-item {
+    flex: 1 1 45%;
+    justify-content: flex-start;
+  }
+
+  /* Column dividers stop making sense once items wrap. */
+  .st-item + .st-item {
+    border-left: none;
   }
 }
 
@@ -207,22 +298,39 @@
     padding-bottom: 2.5rem;
   }
 
+  .services-title {
+    font-size: 1.95rem;
+  }
+
+  .services-subtitle {
+    font-size: 0.95rem;
+  }
+
+  .services-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
+
+  .deco-line {
+    width: 22px;
+  }
+
   .services-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: repeat(4, 240px);
-    gap: 0.85rem;
+    gap: 0.9rem;
     padding: 0 1rem;
   }
 
-  .services-title {
-    font-size: 2.6rem;
+  .sc-media {
+    height: 190px;
   }
 
-  .services-subtitle-script {
-    font-size: 1.55rem;
+  .services-trust {
+    margin-top: 1.6rem;
+    padding: 0.9rem 1rem;
   }
 
-  .sc-title {
-    font-size: 1.5rem;
+  .st-item {
+    flex: 1 1 100%;
   }
 }
