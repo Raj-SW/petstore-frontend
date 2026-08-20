@@ -107,6 +107,21 @@ describe("MegaMenu", () => {
     expect(document.querySelectorAll(".mm-item")).toHaveLength(9);
   });
 
+  it("keeps an image-less menu in one column however long it gets", () => {
+    // The account menu has 7 items and no images: splitting it would squeeze
+    // long labels ("Pet Travel Applications") plus their badges off the edge.
+    const many = Array.from({ length: 7 }, (_, i) => ({
+      key: `a${i}`, label: `Account item ${i}`, desc: "d", icon: FaPaw, href: `/a${i}`,
+    }));
+    render(
+      <MemoryRouter>
+        <MegaMenu open onClose={() => {}} items={many} ariaLabel="Account" />
+      </MemoryRouter>
+    );
+    expect(document.querySelectorAll(".mm-list")).toHaveLength(1);
+    expect(document.querySelectorAll(".mm-item")).toHaveLength(7);
+  });
+
   it("renders nothing when closed", () => {
     render(
       <MemoryRouter>

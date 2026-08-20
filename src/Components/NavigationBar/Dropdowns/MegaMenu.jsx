@@ -48,8 +48,10 @@ const MegaMenu = ({ open, onClose, items, ariaLabel, onAction }) => {
 
   const active = items.find((i) => i.key === activeKey) ?? items[0];
   const hasImages = items.some((i) => i.image);
-  // Split into balanced columns once the list gets long.
-  const columnCount = Math.ceil(items.length / MAX_PER_COLUMN);
+  // Columns exist to stop a long list stretching the image panel's aspect
+  // ratio — so an image-less menu (the account list) stays one column, where
+  // it has the full width for long labels plus their badges.
+  const columnCount = hasImages ? Math.ceil(items.length / MAX_PER_COLUMN) : 1;
   const perColumn = Math.ceil(items.length / columnCount);
   const columns = Array.from({ length: columnCount }, (_, c) =>
     items.slice(c * perColumn, (c + 1) * perColumn)
