@@ -13,11 +13,12 @@ import {
   FaAward,
   FaLock,
 } from "react-icons/fa";
-// Re-encoded as WebP — originals were 2MB+ PNGs (a poor lossless format choice
-// for photographic content) at the same pixel dimensions.
+// The two service photos were re-encoded as WebP — the originals were 2MB+
+// PNGs, a poor lossless format choice for photographic content.
 import imgVeterinary from "../../../assets/Services Sections Assets/veterinary-service.webp";
 import imgHomeVisits from "../../../assets/Services Sections Assets/boarding-service.webp";
-import imgPetTravel from "../../../assets/ExportImport/catflying.webp";
+// Same photo as the Pet Travel page hero, so the card and its destination match.
+import imgPetTravel from "../../../assets/PetTravel/pettravel.jpg";
 import imgShop from "../../../assets/NavigationBarAssets/PetStore/img1.webp";
 import AppointmentModal, {
   BOOKING_PRESET,

@@ -9,7 +9,7 @@ vi.mock("react-router-dom", async () => {
 
 vi.mock("../../../assets/Services Sections Assets/veterinary-service.webp", () => ({ default: "vet.webp" }));
 vi.mock("../../../assets/Services Sections Assets/boarding-service.webp", () => ({ default: "home.webp" }));
-vi.mock("../../../assets/ExportImport/catflying.webp", () => ({ default: "travel.webp" }));
+vi.mock("../../../assets/PetTravel/pettravel.jpg", () => ({ default: "travel.jpg" }));
 vi.mock("../../../assets/NavigationBarAssets/PetStore/img1.webp", () => ({ default: "shop.webp" }));
 
 vi.mock("../../../Services/api/serviceRequestsApi", () => ({
