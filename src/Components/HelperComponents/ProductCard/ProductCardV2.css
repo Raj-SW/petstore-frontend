@@ -233,3 +233,79 @@
   transition: background 0.18s ease, color 0.18s ease;
 }
 .pcv2-select-btn:hover { background: var(--color-primary-forest, #001c10); color: #f6ece3; }
+
+/* â”€â”€ Trust row: pet types + stock, and the rating line â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* All opt-in â€” callers that pass none of these props render as before. */
+
+.pcv2-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.45rem;
+  margin: 0 0 0.3rem;
+}
+
+.pcv2-pet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.1rem 0.42rem;
+  border-radius: 50px;
+  background: rgba(0, 28, 16, 0.06);
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--color-text-default, #1a2a1a);
+}
+
+.pcv2-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.pcv2-stock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+}
+
+.pcv2-stock--in {
+  color: #1c9d54;
+}
+
+.pcv2-stock--low {
+  color: #d9631f;
+}
+
+.pcv2-stock--out {
+  color: var(--color-text-muted, #888);
+}
+
+.pcv2-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.35rem;
+}
+
+.pcv2-stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--color-accent-gold, #d99a2b);
+  flex-shrink: 0;
+}
+
+.pcv2-rating-text {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  color: var(--color-text-muted, #777);
+}
+

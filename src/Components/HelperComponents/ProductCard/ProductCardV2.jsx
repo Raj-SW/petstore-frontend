@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useCart } from "@/context/CartContext";
-import { FaShoppingCart, FaMinus, FaPlus, FaPaw, FaStar } from "react-icons/fa";
+import {
+  FaShoppingCart, FaMinus, FaPlus, FaPaw, FaStar, FaRegStar, FaDog, FaCat, FaFire,
+} from "react-icons/fa";
 import { useToast } from "@/context/ToastContext";
 import ProductPrice from "../Price/ProductPrice";
 import SaleBadge from "../SaleBadge/SaleBadge";
@@ -30,10 +32,24 @@ export const resolveProductImage = (p) =>
 const PLACEHOLDER_IMG =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect width='400' height='300' fill='%23f0ebe4'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='56' fill='%23c9baa8'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E";
 
+// Only the pet types the catalogue actually records are shown. Life stages
+// (puppy/senior) have no field of their own yet, so they are deliberately absent
+// rather than guessed at.
+const PET_TYPES = [
+  { match: /^dogs?$/i, icon: FaDog, label: "Dog" },
+  { match: /^cats?$/i, icon: FaCat, label: "Cat" },
+];
+
+// Matches the admin dashboard's low-stock cutoff; a product can override it.
+const DEFAULT_LOW_STOCK = 10;
+
 const ProductCardV2 = ({
   id, imageUrl, title, price, description,
   salePrice = null, isOnSaleNow = false, discountPercentLabel = 0, effectivePrice,
   variantsView = null, vetRecommended = false, bestSeller = false,
+  // Opt-in extras — omitted by most callers, so their cards are unchanged.
+  recommendBadge = null, ratingAvg = 0, reviewCount = 0,
+  categories = null, quantity = null, lowStockThreshold = null,
 }) => {
   const navigate = useNavigate();
   const { addItem } = useCart();
@@ -42,9 +58,9 @@ const ProductCardV2 = ({
 
   const badges = [
     isOnSaleNow && <SaleBadge key="sale" percent={discountPercentLabel} className="pcv2-sale-badge" />,
-    vetRecommended && (
+    (recommendBadge || vetRecommended) && (
       <span key="vet" className="pc-badge pc-badge-vet">
-        <FaPaw size={10} /> Vet Recommended
+        <FaPaw size={10} /> {recommendBadge || "Vet Recommended"}
       </span>
     ),
     bestSeller && (
@@ -53,6 +69,25 @@ const ProductCardV2 = ({
       </span>
     ),
   ].filter(Boolean).slice(0, 2);
+
+  const pets = PET_TYPES.filter(({ match }) =>
+    (categories || []).some((c) => match.test(String(c).trim()))
+  );
+
+  // Hidden entirely when the product has no reviews — a bare 0 stars reads as
+  // "rated badly" rather than "not yet rated".
+  const hasRating = reviewCount > 0;
+
+  const stock =
+    quantity === null || quantity === undefined
+      ? null
+      : (() => {
+          if (quantity <= 0) return { key: "out", label: "Out of Stock" };
+          const threshold = lowStockThreshold ?? DEFAULT_LOW_STOCK;
+          return quantity <= threshold
+            ? { key: "low", label: "Selling Fast", Icon: FaFire }
+            : { key: "in", label: "In Stock" };
+        })();
 
   const hasVariants = Array.isArray(variantsView) && variantsView.length > 0;
   const fromPrice = hasVariants
@@ -93,6 +128,44 @@ const ProductCardV2 = ({
 
       <div className="pcv2-info">
         <p className="pcv2-name">{title}</p>
+
+        {(pets.length > 0 || stock) && (
+          <div className="pcv2-meta-row">
+            {pets.map(({ icon: PetIcon, label }) => (
+              <span className="pcv2-pet" key={label}>
+                <PetIcon size={11} aria-hidden="true" />
+                {label}
+              </span>
+            ))}
+            {stock && (
+              <span className={`pcv2-stock pcv2-stock--${stock.key}`}>
+                {stock.Icon ? (
+                  <stock.Icon size={10} aria-hidden="true" />
+                ) : (
+                  <span className="pcv2-stock-dot" aria-hidden="true" />
+                )}
+                {stock.label}
+              </span>
+            )}
+          </div>
+        )}
+
+        {hasRating && (
+          <p className="pcv2-rating">
+            <span className="pcv2-stars" aria-hidden="true">
+              {Array.from({ length: 5 }, (_, i) =>
+                i < Math.round(ratingAvg)
+                  ? <FaStar key={i} size={11} />
+                  : <FaRegStar key={i} size={11} />
+              )}
+            </span>
+            <span className="pcv2-rating-text">
+              {ratingAvg.toFixed(1)} ({reviewCount}{" "}
+              {reviewCount === 1 ? "Review" : "Reviews"})
+            </span>
+          </p>
+        )}
+
         <p className="pcv2-desc">
           {stripHtml(description) || "Premium quality product for your pet."}
         </p>
@@ -114,9 +187,9 @@ const ProductCardV2 = ({
               <button
                 className="pcv2-select-btn"
                 onClick={(e) => { e.stopPropagation(); navigate(`/product/${id}`); }}
-                aria-label="Select options"
+                aria-label="View details"
               >
-                Select options
+                View Details
               </button>
             ) : (
               <>

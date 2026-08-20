@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, useInView } from "framer-motion";
 import ProductCard from "../../../../Components/HelperComponents/ProductCard/ProductCardV2";
 import {
@@ -9,12 +9,21 @@ import {
   CarouselNext,
 } from "@/Components/ui/carousel";
 import SkeletonCard from "../../../../Components/HelperComponents/SkeletonCard/SkeletonCard";
+import CategoryTabs from "../../../../Components/HelperComponents/CategoryTabs/CategoryTabs";
 import productsApi from "@/Services/api/productsApi";
 import "./VetRecommendedSection.css";
+
+// Rotated across the row so the badge means something — a single repeated label
+// reads as decoration rather than a recommendation.
+const RECOMMEND_BADGES = ["Most Recommended", "Trusted Choice"];
+
+const ALL = "all";
+const titleCase = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const VetRecommendedSection = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState(ALL);
 
   const headerRef = useRef(null);
   const inView = useInView(headerRef, { once: true, amount: 0.3 });
@@ -50,6 +59,22 @@ const VetRecommendedSection = () => {
       .finally(() => setLoading(false));
   }, []);
 
+  // Chips come from the categories these products actually carry, so a chip can
+  // never filter the row down to nothing.
+  const categories = useMemo(() => {
+    const seen = new Set();
+    products.forEach((p) => (p.categories || []).forEach((c) => seen.add(String(c).trim())));
+    return [...seen].filter(Boolean).sort();
+  }, [products]);
+
+  const visible = useMemo(
+    () =>
+      activeCategory === ALL
+        ? products
+        : products.filter((p) => (p.categories || []).includes(activeCategory)),
+    [products, activeCategory]
+  );
+
   if (!loading && products.length === 0) return null;
 
   return (
@@ -61,9 +86,24 @@ const VetRecommendedSection = () => {
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.5 }}
       >
-        <h2 className="vr-title">Vet Recommended This Month</h2>
-        <p className="vr-subtitle">Curated by our veterinary team</p>
+        <h2 className="vr-title">Our Veterinarians&rsquo; Top Picks</h2>
+        <p className="vr-subtitle">
+          Products we genuinely recommend in our daily practice for healthier,
+          happier pets.
+        </p>
       </motion.div>
+
+      {!loading && categories.length > 1 && (
+        <CategoryTabs
+          className="vr-filter"
+          tabs={[
+            { key: ALL, label: "All" },
+            ...categories.map((cat) => ({ key: cat, label: titleCase(cat) })),
+          ]}
+          active={activeCategory}
+          onChange={setActiveCategory}
+        />
+      )}
 
       <div className="vr-carousel-shell">
         {loading ? (
@@ -73,7 +113,7 @@ const VetRecommendedSection = () => {
         ) : (
           <Carousel className="vr-carousel" opts={{ align: "start" }} setApi={setEmblaApi}>
             <CarouselContent>
-              {products.map((product) => (
+              {visible.map((product, i) => (
                 <CarouselItem
                   key={product._id || product.id}
                   className="basis-[83%] sm:basis-1/2 lg:basis-1/4"
@@ -91,6 +131,12 @@ const VetRecommendedSection = () => {
                     variantsView={product.variantsView}
                     vetRecommended={product.vetRecommended}
                     bestSeller={product.bestSeller}
+                    recommendBadge={RECOMMEND_BADGES[i % RECOMMEND_BADGES.length]}
+                    ratingAvg={product.ratingAvg}
+                    reviewCount={product.reviewCount}
+                    categories={product.categories}
+                    quantity={product.quantity}
+                    lowStockThreshold={product.lowStockThreshold}
                   />
                 </CarouselItem>
               ))}
@@ -104,7 +150,7 @@ const VetRecommendedSection = () => {
           </Carousel>
         )}
 
-        {!loading && products.length > 1 && snaps.length > 1 && (
+        {!loading && visible.length > 1 && snaps.length > 1 && (
           <div className="vr-dots">
             {snaps.map((snap, i) => (
               <button
@@ -126,7 +172,7 @@ const VetRecommendedSection = () => {
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.97 }}
         >
-          Explore the Store
+          Explore the Pet Store
         </motion.a>
       </div>
     </section>

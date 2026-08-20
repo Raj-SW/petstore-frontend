@@ -130,3 +130,12 @@
     padding: 0 2.25rem;
   }
 }
+
+@media (max-width: 575px) {
+}
+
+
+/* Tighter than the shared default — the carousel sits close under the tabs. */
+.vr-filter {
+  margin-bottom: 1.6rem;
+}
