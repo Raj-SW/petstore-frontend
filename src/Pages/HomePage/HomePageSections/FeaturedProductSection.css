@@ -211,3 +211,72 @@
   .fp-carousel { padding: 0 2.25rem; }
   .fp-skeleton-row { padding: 0 2.25rem; }
 }
+
+/* ── Closing block ── */
+/* The section used to stop dead after the carousel; this hands the visitor on
+   to the full shop or to a person. */
+.fp-outro {
+  max-width: 1200px;
+  margin: 2.6rem auto 0;
+  padding: 1.6rem 2rem;
+  text-align: center;
+}
+
+.fp-outro-title {
+  font-family: var(--font-display) !important;
+  font-size: 1.5rem;
+  color: var(--color-primary-forest, #001c10);
+  margin: 0 0 0.3rem;
+}
+
+.fp-outro-text {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--color-text-muted, #666);
+  margin: 0 0 1.1rem;
+}
+
+.fp-outro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.fp-outro-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.68rem 1.6rem;
+  border-radius: 50px;
+  border: 1.5px solid var(--color-primary-forest, #001c10);
+  background: var(--color-primary-forest, #001c10);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff !important;
+  text-decoration: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.fp-outro-btn:hover {
+  background: transparent;
+  color: var(--color-primary-forest, #001c10) !important;
+}
+
+.fp-outro-btn--wa {
+  border-color: #25d366;
+  background: transparent;
+  color: #128c3e !important;
+}
+
+.fp-outro-btn--wa:hover {
+  background: #25d366;
+  color: #fff !important;
+}
+
+@media (max-width: 575px) {
+  .fp-outro { padding: 1.2rem 1rem; }
+  .fp-outro-title { font-size: 1.25rem; }
+  .fp-outro-btn { width: 100%; justify-content: center; }
+}

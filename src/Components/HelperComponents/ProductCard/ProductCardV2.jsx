@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useCart } from "@/context/CartContext";
 import {
-  FaShoppingCart, FaMinus, FaPlus, FaPaw, FaStar, FaRegStar, FaDog, FaCat, FaFire,
+  FaShoppingCart, FaMinus, FaPlus, FaPaw, FaStar, FaRegStar, FaDog, FaCat, FaFire, FaCheck,
+  FaFish, FaDove,
 } from "react-icons/fa";
 import { useToast } from "@/context/ToastContext";
 import ProductPrice from "../Price/ProductPrice";
@@ -32,13 +33,19 @@ export const resolveProductImage = (p) =>
 const PLACEHOLDER_IMG =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect width='400' height='300' fill='%23f0ebe4'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='56' fill='%23c9baa8'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E";
 
-// Only the pet types the catalogue actually records are shown. Life stages
-// (puppy/senior) have no field of their own yet, so they are deliberately absent
-// rather than guessed at.
+// Every pet category a product carries is shown, not a subset: listing only
+// dogs/cats meant a product filed under both dogs and fish showed "Dog" while
+// the shopper was browsing Fish, which reads as a broken filter.
+// "general" is excluded — it is a catch-all, not a species.
 const PET_TYPES = [
   { match: /^dogs?$/i, icon: FaDog, label: "Dog" },
   { match: /^cats?$/i, icon: FaCat, label: "Cat" },
+  { match: /^fish$/i, icon: FaFish, label: "Fish" },
+  { match: /^(birds?|avian)$/i, icon: FaDove, label: "Bird" },
+  { match: /^(rabbits?|small pets?)$/i, icon: FaPaw, label: "Small Pet" },
 ];
+
+const NON_SPECIES = /^general$/i;
 
 // Matches the admin dashboard's low-stock cutoff; a product can override it.
 const DEFAULT_LOW_STOCK = 10;
@@ -49,7 +56,7 @@ const ProductCardV2 = ({
   variantsView = null, vetRecommended = false, bestSeller = false,
   // Opt-in extras — omitted by most callers, so their cards are unchanged.
   recommendBadge = null, ratingAvg = 0, reviewCount = 0,
-  categories = null, quantity = null, lowStockThreshold = null,
+  categories = null, quantity = null, lowStockThreshold = null, variantLabels = null,
 }) => {
   const navigate = useNavigate();
   const { addItem } = useCart();
@@ -60,7 +67,7 @@ const ProductCardV2 = ({
     isOnSaleNow && <SaleBadge key="sale" percent={discountPercentLabel} className="pcv2-sale-badge" />,
     (recommendBadge || vetRecommended) && (
       <span key="vet" className="pc-badge pc-badge-vet">
-        <FaPaw size={10} /> {recommendBadge || "Vet Recommended"}
+        <FaCheck size={9} /> {recommendBadge || "Vet Choice"}
       </span>
     ),
     bestSeller && (
@@ -70,9 +77,17 @@ const ProductCardV2 = ({
     ),
   ].filter(Boolean).slice(0, 2);
 
-  const pets = PET_TYPES.filter(({ match }) =>
-    (categories || []).some((c) => match.test(String(c).trim()))
-  );
+  // Known categories get an icon; anything else still shows as a plain chip so
+  // a new category never silently disappears from the card.
+  const pets = (categories || [])
+    .map((c) => String(c).trim())
+    .filter((c) => c && !NON_SPECIES.test(c))
+    .map((c) => {
+      const known = PET_TYPES.find(({ match }) => match.test(c));
+      return known
+        ? { label: known.label, icon: known.icon }
+        : { label: c.charAt(0).toUpperCase() + c.slice(1), icon: null };
+    });
 
   // Hidden entirely when the product has no reviews — a bare 0 stars reads as
   // "rated badly" rather than "not yet rated".
@@ -113,7 +128,11 @@ const ProductCardV2 = ({
     <motion.div
       className="pcv2-card"
       onClick={() => navigate(`/product/${id}`)}
-      whileHover={{ y: -6, transition: { duration: 0.22, ease: "easeOut" } }}
+      whileHover={{
+        y: -8,
+        boxShadow: "0 22px 44px rgba(0, 28, 16, 0.20)",
+        transition: { duration: 0.22, ease: "easeOut" },
+      }}
     >
       <div className="pcv2-img-wrap">
         <img
@@ -133,7 +152,7 @@ const ProductCardV2 = ({
           <div className="pcv2-meta-row">
             {pets.map(({ icon: PetIcon, label }) => (
               <span className="pcv2-pet" key={label}>
-                <PetIcon size={11} aria-hidden="true" />
+                {PetIcon && <PetIcon size={11} aria-hidden="true" />}
                 {label}
               </span>
             ))}
@@ -148,6 +167,14 @@ const ProductCardV2 = ({
               </span>
             )}
           </div>
+        )}
+
+        {variantLabels?.length > 0 && (
+          <p className="pcv2-variants">
+            <span className="pcv2-variants-label">Available:</span>{" "}
+            {variantLabels.slice(0, 3).join(" · ")}
+            {variantLabels.length > 3 && ` +${variantLabels.length - 3}`}
+          </p>
         )}
 
         {hasRating && (

@@ -56,9 +56,17 @@
   white-space: nowrap;
 }
 
+/* Ribbon rather than a plain pill — a notched banner reads as a seal of
+   approval instead of a label. The notch is a clip-path, so there is no extra
+   markup and it degrades to a rectangle where clip-path is unsupported. */
 .pc-badge-vet {
-  background: #d99a2b;
+  background: linear-gradient(180deg, #e0a63a 0%, #d99a2b 100%);
   color: var(--color-primary-forest, #001c10);
+  border-radius: 0 3px 3px 0;
+  padding: 0.3rem 0.85rem 0.3rem 0.6rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%);
+  box-shadow: 0 2px 8px rgba(0, 28, 16, 0.25);
+  letter-spacing: 0.06em;
 }
 
 .pc-badge-best {
@@ -309,3 +317,37 @@
   color: var(--color-text-muted, #777);
 }
 
+
+/* ── Hover: image zoom (the lift and shadow are animated in the component) ── */
+.pcv2-img {
+  transition: transform 0.3s ease;
+}
+
+.pcv2-card:hover .pcv2-img {
+  transform: scale(1.03);
+}
+
+.pcv2-card:hover .pcv2-select-btn,
+.pcv2-card:hover .pcv2-cart-btn {
+  background: var(--color-primary-forest, #001c10);
+  border-color: var(--color-primary-forest, #001c10);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcv2-img,
+  .pcv2-card:hover .pcv2-img { transition: none; transform: none; }
+}
+
+/* ── Available variants ── */
+.pcv2-variants {
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  color: var(--color-text-muted, #777);
+  margin: 0 0 0.35rem;
+}
+
+.pcv2-variants-label {
+  font-weight: 700;
+  color: var(--color-text-default, #1a2a1a);
+}

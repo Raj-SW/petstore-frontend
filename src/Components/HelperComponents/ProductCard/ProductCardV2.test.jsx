@@ -23,15 +23,15 @@ const renderCard = (props = {}) =>
   );
 
 describe("ProductCardV2 badges", () => {
-  it("shows the Vet Recommended badge", () => {
+  it("shows the Vet Choice ribbon", () => {
     renderCard({ vetRecommended: true });
-    expect(screen.getByText(/vet recommended/i)).toBeInTheDocument();
+    expect(screen.getByText(/vet choice/i)).toBeInTheDocument();
   });
 
   it("shows at most two badges, sale first", () => {
     renderCard({ isOnSaleNow: true, discountPercentLabel: 20, vetRecommended: true, bestSeller: true });
     expect(screen.getByText(/-20%/)).toBeInTheDocument();
-    expect(screen.getByText(/vet recommended/i)).toBeInTheDocument();
+    expect(screen.getByText(/vet choice/i)).toBeInTheDocument();
     expect(screen.queryByText(/best seller/i)).toBeNull();
   });
 });

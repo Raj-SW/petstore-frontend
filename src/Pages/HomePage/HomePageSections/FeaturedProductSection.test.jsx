@@ -11,17 +11,25 @@ vi.mock("framer-motion", async () => {
     "initial", "animate", "exit", "transition", "whileInView", "whileHover",
     "whileTap", "viewport", "layoutId", "layout", "variants",
   ]);
+  // Cached per tag: returning a fresh component type on every property access
+  // makes React remount the subtree on each re-render, which detaches element
+  // references the test is still holding.
+  const cache = new Map();
   const motion = new Proxy(
     {},
     {
-      get: (_t, tag) =>
-        React.forwardRef(({ children, ...props }, ref) => {
-          const rest = {};
-          for (const k of Object.keys(props)) {
-            if (!FRAMER_PROPS.has(k)) rest[k] = props[k];
-          }
-          return React.createElement(tag, { ref, ...rest }, children);
-        }),
+      get: (_t, tag) => {
+        if (!cache.has(tag)) {
+          cache.set(tag, React.forwardRef(({ children, ...props }, ref) => {
+            const rest = {};
+            for (const k of Object.keys(props)) {
+              if (!FRAMER_PROPS.has(k)) rest[k] = props[k];
+            }
+            return React.createElement(tag, { ref, ...rest }, children);
+          }));
+        }
+        return cache.get(tag);
+      },
     }
   );
   return {
@@ -50,7 +58,7 @@ vi.mock("../../../Components/HelperComponents/ProductCard/ProductCardV2", () => 
 }));
 
 vi.mock("@/Services/api/productsApi", () => ({
-  default: { getFeaturedByCategory: vi.fn() },
+  default: { getFeaturedByCategory: vi.fn(), getProducts: vi.fn() },
 }));
 
 import productsApi from "@/Services/api/productsApi";
@@ -63,23 +71,29 @@ beforeEach(() => {
   productsApi.getFeaturedByCategory.mockImplementation((key) =>
     Promise.resolve(make(`${key}-product`))
   );
+  // Popular is not a category — it queries the bestSeller flag.
+  productsApi.getProducts.mockResolvedValue({ data: make("popular-product") });
 });
 
 describe("FeaturedProductSection carousel", () => {
-  it("requests up to 100 featured items per category", async () => {
+  it("requests six items per tab, with Popular driven by the bestSeller flag", async () => {
     render(<FeaturedProductSection />, { wrapper: MemoryRouter });
     await waitFor(() => {
-      expect(productsApi.getFeaturedByCategory).toHaveBeenCalledWith("general", 100);
-      expect(productsApi.getFeaturedByCategory).toHaveBeenCalledWith("dogs", 100);
-      expect(productsApi.getFeaturedByCategory).toHaveBeenCalledWith("cats", 100);
-      expect(productsApi.getFeaturedByCategory).toHaveBeenCalledWith("fish", 100);
+      expect(productsApi.getProducts).toHaveBeenCalledWith({
+        bestSeller: true, isActive: true, limit: 6,
+      });
+      ["dogs", "cats", "fish"].forEach((key) =>
+        expect(productsApi.getFeaturedByCategory).toHaveBeenCalledWith(key, 6)
+      );
     });
+    // Popular must not be looked up as if it were a category.
+    expect(productsApi.getFeaturedByCategory).not.toHaveBeenCalledWith("popular", 6);
   });
 
-  it("renders the active category's products inside the carousel", async () => {
+  it("renders the active tab's products inside the carousel", async () => {
     render(<FeaturedProductSection />, { wrapper: MemoryRouter });
     const carousel = await screen.findByTestId("carousel");
-    expect(await within(carousel).findByText("general-product")).toBeInTheDocument();
+    expect(await within(carousel).findByText("popular-product")).toBeInTheDocument();
   });
 
   it("switches the carousel contents when another tab is clicked", async () => {
@@ -88,5 +102,30 @@ describe("FeaturedProductSection carousel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dogs" }));
     const carousel = await screen.findByTestId("carousel");
     expect(await within(carousel).findByText("dogs-product")).toBeInTheDocument();
+  });
+
+  it("falls through to the first filled tab when Popular is empty", async () => {
+    // bestSeller is set on nothing yet — opening on a blank tab reads as broken.
+    productsApi.getProducts.mockResolvedValue({ data: [] });
+    render(<FeaturedProductSection />, { wrapper: MemoryRouter });
+    const carousel = await screen.findByTestId("carousel");
+    expect(await within(carousel).findByText("dogs-product")).toBeInTheDocument();
+  });
+
+  it("keeps Popular selected when it has products", async () => {
+    render(<FeaturedProductSection />, { wrapper: MemoryRouter });
+    const carousel = await screen.findByTestId("carousel");
+    expect(await within(carousel).findByText("popular-product")).toBeInTheDocument();
+    expect(within(carousel).queryByText("dogs-product")).toBeNull();
+  });
+
+  it("renders the new heading and the closing hand-off", async () => {
+    render(<FeaturedProductSection />, { wrapper: MemoryRouter });
+    await screen.findByTestId("carousel");
+    expect(screen.getByText("Recommended by Our Professionals")).toBeInTheDocument();
+    expect(screen.getByText(/Can.t find what you need/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Explore Shop/i })).toHaveAttribute("href", "/petshop");
+    expect(screen.getByRole("link", { name: /Ask Us on WhatsApp/i }).getAttribute("href"))
+      .toMatch(/wa\.me/);
   });
 });
