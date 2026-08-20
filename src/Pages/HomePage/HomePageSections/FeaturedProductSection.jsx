@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
+import { FaPaw, FaDog, FaCat, FaFish } from "react-icons/fa";
 import ProductCard from "../../../Components/HelperComponents/ProductCard/ProductCardV2";
 import {
   Carousel,
@@ -16,10 +17,10 @@ import "./FeaturedProductSection.css";
 
 // Keys must exactly match the category values stored in the DB
 const TABS = [
-  { key: "general", label: "General" },
-  { key: "dogs",    label: "Dogs" },
-  { key: "cats",    label: "Cats" },
-  { key: "fish",    label: "Fish" },
+  { key: "general", label: "General", icon: FaPaw },
+  { key: "dogs",    label: "Dogs",    icon: FaDog },
+  { key: "cats",    label: "Cats",    icon: FaCat },
+  { key: "fish",    label: "Fish",    icon: FaFish },
 ];
 
 // "Load all" — featured sets are admin-curated and small; the /products
