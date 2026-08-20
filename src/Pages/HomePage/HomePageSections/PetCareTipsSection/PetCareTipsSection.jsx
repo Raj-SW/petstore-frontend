@@ -8,8 +8,10 @@ import "./PetCareTipsSection.css";
 
 const ease = [0.25, 0.46, 0.45, 0.94];
 
+// Category moved out of this line — it now has its own coloured badge, and
+// printing it twice on one row just reads as a mistake.
 const metaLine = (tip) =>
-  [tip.animalType, tip.category, tip.readTime ? `${tip.readTime} min read` : null]
+  [tip.animalType, tip.readTime ? `${tip.readTime} min read` : null]
     .filter(Boolean)
     .join(" · ");
 
@@ -49,8 +51,11 @@ const PetCareTipsSection = () => {
           <FaPaw className="pcts-deco-paw" />
           <span className="pcts-deco-line" />
         </div>
-        <h2 className="pcts-title">Pet Care Tips</h2>
-        <p className="pcts-script">advice from our vets</p>
+        <h2 className="pcts-title">Veterinarian Advice</h2>
+        <p className="pcts-subtitle">
+          Trusted veterinary advice, practical guides and health tips for
+          happier pets
+        </p>
       </motion.div>
 
       {!loading && (
@@ -77,9 +82,13 @@ const PetCareTipsSection = () => {
                       <FaPaw className="pcts-thumb-paw" />
                     )}
                   </span>
-                  <span className="pcts-num" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+                  {tip.category && (
+                    <span
+                      className={`pcts-badge pcts-badge--${String(tip.category).toLowerCase()}`}
+                    >
+                      {tip.category}
+                    </span>
+                  )}
                   <span className="pcts-rowbody">
                     <span className="pcts-rowtitle">{tip.title}</span>
                     <span className="pcts-rowmeta">{metaLine(tip)}</span>
