@@ -39,10 +39,15 @@ const PetShopPage = () => {
   useEffect(() => {
     setIsLoading(true);
     setError(null);
+    // ?category= was previously ignored, so every deep link into a category
+    // (the footer's Dogs/Cats links among them) opened the unfiltered shop.
+    const category = searchParams.get("category");
+
     ProductService.fetchAllProducts({
       page: currentPage,
       limit: perPage,
       sort: "-createdAt",
+      ...(category ? { category } : {}),
     })
       .then(({ products: data, pagination }) => {
         const transformed = data.map((p) => ({ ...p, id: p._id || p.id }));
@@ -50,6 +55,9 @@ const PetShopPage = () => {
         setDisplayedProducts(transformed);
         setTotalPages(pagination.pages);
         setIsLoading(false);
+        setActiveCat(
+          category ? category.charAt(0).toUpperCase() + category.slice(1) : "All"
+        );
 
         const query = searchParams.get("search");
         if (query) handleSearch(query);
