@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { FaGlobe, FaCheck } from "react-icons/fa";
 import translateApi from "../../../Services/api/translateApi";
 import {
-  collectTextNodes,
+  collectTargets,
   uniqueStrings,
   applyTranslations,
   restoreOriginals,
@@ -19,6 +19,20 @@ const BATCH = 150;
 
 // Session cache so navigating between pages doesn't re-request known strings.
 const memo = new Map();
+// Every French string we have already produced. The periodic sweep re-walks
+// the whole page, so without this it picks up text it translated a moment ago,
+// treats it as new English, and translates it AGAIN — "Care" became "Soins"
+// and then "Soins" became "privé.". Outputs are never sent to the provider.
+const outputs = new Set();
+
+// Set while a pass is fetching. Two overlapping passes would each see the
+// same strings as unknown and request them twice.
+let inFlight = false;
+
+const remember = (src, translated) => {
+  memo.set(src, translated);
+  if (translated && translated !== src) outputs.add(translated.trim());
+};
 
 const LanguageToggle = () => {
   const [lang, setLang] = useState(() => localStorage.getItem(LS_KEY) || "en");
@@ -27,9 +41,19 @@ const LanguageToggle = () => {
   const wrapRef = useRef(null);
 
   const translatePage = useCallback(async () => {
-    const nodes = collectTextNodes();
+    if (inFlight) return;
+    inFlight = true;
+    try {
+      await runPass();
+    } finally {
+      inFlight = false;
+    }
+  }, []);
+
+  const runPass = async () => {
+    const nodes = collectTargets();
     const strings = uniqueStrings(nodes);
-    const unknown = strings.filter((s) => !memo.has(s));
+    const unknown = strings.filter((s) => !memo.has(s) && !outputs.has(s));
 
     if (unknown.length > 0) {
       for (let i = 0; i < unknown.length; i += BATCH) {
@@ -38,14 +62,14 @@ const LanguageToggle = () => {
         try {
           const res = await translateApi.translate(slice, "fr");
           const out = res?.data?.translations || [];
-          slice.forEach((src, j) => memo.set(src, out[j] || src));
+          slice.forEach((src, j) => remember(src, out[j] || src));
         } catch {
-          slice.forEach((src) => memo.set(src, src));
+          slice.forEach((src) => remember(src, src));
         }
       }
     }
     applyTranslations(nodes, memo);
-  }, []);
+  };
 
   const choose = async (code) => {
     setOpen(false);
@@ -64,18 +88,37 @@ const LanguageToggle = () => {
     }
   };
 
-  // Re-apply after navigation or async content (products, reviews) arrives.
+  // Catch anything that renders after the first pass: route changes, and
+  // async content like products, tips and reviews.
+  //
+  // This sweep used to re-apply only strings already in `memo`, which meant
+  // text that appeared after the initial walk was never *fetched* — and since
+  // the initial walk runs at mount, before most of the page has painted, a
+  // reload could leave the majority of the site in English permanently.
+  // It now translates unknown strings as well.
+  const sweeping = useRef(false);
   useEffect(() => {
     if (lang !== "fr") return undefined;
-    const id = setInterval(() => {
-      const fresh = collectTextNodes().filter((n) => {
-        const t = n.nodeValue.trim();
-        return memo.has(t) && memo.get(t) !== t && n.nodeValue.includes(t);
-      });
-      if (fresh.length > 0) applyTranslations(fresh, memo);
+    const id = setInterval(async () => {
+      if (sweeping.current) return; // a slow fetch must not stack up
+      const nodes = collectTargets();
+      const hasUnknown = uniqueStrings(nodes)
+        .some((t) => !memo.has(t) && !outputs.has(t));
+      if (hasUnknown) {
+        sweeping.current = true;
+        try {
+          await translatePage();
+        } finally {
+          sweeping.current = false;
+        }
+        return;
+      }
+      // Nothing new to fetch — just re-apply where React re-rendered English
+      // back over a node we had already translated.
+      applyTranslations(nodes, memo);
     }, 1200);
     return () => clearInterval(id);
-  }, [lang]);
+  }, [lang, translatePage]);
 
   // Translate on load if the visitor previously chose French.
   const bootstrapped = useRef(false);
