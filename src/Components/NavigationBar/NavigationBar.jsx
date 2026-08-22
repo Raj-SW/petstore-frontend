@@ -10,7 +10,7 @@ import {
   FaBars,
   FaChevronDown,
 } from "react-icons/fa";
-import vitalPawsLogo from "../../assets/NavBar Assets/Vital-paws-logo.png";
+import vitalPawsLogo from "../../assets/Brand/vitalpaws-logo.jpg";
 import pawsImg from "../../assets/NavBar Assets/Paws.png";
 import { useAuth } from "../../context/AuthContext";
 import AddToCart from "./AddToCart";

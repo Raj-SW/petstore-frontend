@@ -33,7 +33,10 @@
 .nav-logo-img {
   width: 58px;
   height: 58px;
-  object-fit: contain;
+  object-fit: cover;
+  /* The mark is a circular emblem on its own dark-green field, the same green
+     as the bar — rounding it hides the square corners entirely. */
+  border-radius: 50%;
 }
 
 .nav-brand-text {

@@ -3,7 +3,7 @@ import { FaFacebook, FaInstagram, FaMapMarkerAlt, FaPhoneAlt, FaRegClock } from 
 import { FaTiktok } from "react-icons/fa6";
 import { IoLogoWhatsapp } from "react-icons/io";
 import pawImg from "../../assets/Decoratives/paw.png";
-import logoImg from "../../assets/HeroSectionAssets/VitalPaws Logo.png";
+import logoImg from "../../assets/Brand/vitalpaws-logo.jpg";
 import newsletterApi from "../../Services/api/newsletterApi";
 import { useToast } from "../../context/ToastContext";
 import AppointmentModal, {
