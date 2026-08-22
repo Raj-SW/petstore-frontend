@@ -56,8 +56,9 @@ const HeroSection = () => {
         style={{ y: yRight }}
       />
 
-      {/* Gradient fade — right image bleeds into center */}
-      <div className="hero-right-fade" aria-hidden="true" />
+      {/* Gradient fades — both photos bleed into the ivory background */}
+      <div className="hero-fade hero-left-fade" aria-hidden="true" />
+      <div className="hero-fade hero-right-fade" aria-hidden="true" />
 
       {/* Content overlay */}
       <div className="hero-overlay">
