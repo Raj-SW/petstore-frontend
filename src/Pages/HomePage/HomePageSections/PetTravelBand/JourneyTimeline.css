@@ -1,0 +1,128 @@
+/* ================================================
+   Pet Relocation — "Your Journey" 5-step band
+   Mirrors the Pet Travel page's .pt-timeline anatomy
+   (icon disc → number badge → title → desc), retuned
+   for this section's dark forest background.
+   ================================================ */
+
+.jt-band {
+  max-width: 1280px;
+  margin: 3rem auto 0;
+  padding: 0 1.5rem;
+}
+
+.jt-heading {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent-gold, #d99a2b);
+  text-align: center;
+  margin: 0 0 1.5rem;
+}
+
+.jt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  position: relative;
+}
+
+/* Dashed connector aligned to the icon centres (26px = half of 52px) */
+.jt-list::before {
+  content: "";
+  position: absolute;
+  top: 26px;
+  left: calc(100% / 10);
+  right: calc(100% / 10);
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    rgba(217, 154, 43, 0.5) 0 8px,
+    transparent 8px 14px
+  );
+  z-index: 0;
+}
+
+.jt-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.jt-step-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-bg-cream, #faf5f1);
+  border: 2px solid rgba(217, 154, 43, 0.35);
+  color: var(--color-primary-forest, #001c10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jt-step:hover .jt-step-icon {
+  border-color: var(--color-accent-gold, #d99a2b);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.jt-step-num {
+  margin: -12px 0 0.65rem;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-accent-gold, #d99a2b);
+  color: var(--color-primary-forest, #001c10);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Ring matches the band background so the badge reads as cut out of the line */
+  border: 2px solid var(--color-primary-forest, #001c10);
+}
+
+.jt-step-label {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-bg-cream, #faf5f1);
+  margin: 0 0 0.3rem;
+  line-height: 1.25;
+}
+
+.jt-step-desc {
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  color: rgba(250, 245, 241, 0.7);
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Two rows on tablet, then a vertical run on phones. */
+@media (max-width: 991px) {
+  .jt-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem 0.75rem;
+  }
+
+  .jt-list::before {
+    display: none;
+  }
+}
+
+@media (max-width: 575px) {
+  .jt-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

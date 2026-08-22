@@ -47,4 +47,20 @@ describe("feedbackApi", () => {
     await feedbackApi.deleteFeedback("2");
     expect(api.delete).toHaveBeenCalledWith("/feedback/2");
   });
+
+  it("createFeedbackAdmin posts the review data", async () => {
+    api.post.mockResolvedValue({ data: { success: true, data: {} } });
+    const payload = { name: "A", rating: 5, message: "great", source: "google" };
+    const result = await feedbackApi.createFeedbackAdmin(payload);
+    expect(api.post).toHaveBeenCalledWith("/feedback/admin", payload);
+    expect(result).toEqual({ success: true, data: {} });
+  });
+
+  it("getStats gets the review stats", async () => {
+    const body = { success: true, data: { googleApproved: 12, avgRating: 4.5 } };
+    api.get.mockResolvedValue({ data: body });
+    const result = await feedbackApi.getStats();
+    expect(api.get).toHaveBeenCalledWith("/feedback/stats");
+    expect(result).toEqual(body);
+  });
 });

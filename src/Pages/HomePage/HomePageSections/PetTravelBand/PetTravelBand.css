@@ -81,14 +81,112 @@
   justify-content: center;
 }
 
-.ptb-image {
+/* Frame anchors the passport stamp and carries the premium gold glow. */
+.ptb-image-frame {
+  position: relative;
   width: 100%;
   max-width: 460px;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 1px rgba(217, 154, 43, 0.25),
+    0 0 28px rgba(217, 154, 43, 0.22),
+    0 14px 40px rgba(0, 0, 0, 0.35);
+}
+
+.ptb-image {
+  width: 100%;
   height: auto;
   aspect-ratio: 1672 / 941;
   object-fit: cover;
   border-radius: 16px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  display: block;
+}
+
+/* ── Passport stamp ── decorative, reads as a detail not a sticker */
+.ptb-stamp {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  width: 120px;
+  padding: 0.45rem 0.3rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  transform: rotate(-12deg);
+  border: 2px solid rgba(74, 94, 86, 0.55);
+  outline: 1px solid rgba(74, 94, 86, 0.4);
+  outline-offset: 2px;
+  border-radius: 6px;
+  background: rgba(245, 241, 232, 0.72);
+  color: rgba(45, 62, 56, 0.85);
+  font-family: var(--font-body);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.ptb-stamp-approved {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.ptb-stamp-route {
+  font-size: 0.53rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+
+.ptb-stamp-paw {
+  font-size: 0.6rem;
+  opacity: 0.6;
+}
+
+/* ── Trust indicators ── */
+.ptb-trust {
+  list-style: none;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.4rem;
+  max-width: 480px;
+}
+
+.ptb-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(250, 245, 241, 0.75);
+}
+
+.ptb-trust-icon {
+  color: var(--color-accent-gold);
+  flex-shrink: 0;
+}
+
+/* ── Micro-promise above the CTA ── */
+.ptb-promise {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 1.25rem 0 0.6rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-bg-cream, #faf5f1);
+}
+
+.ptb-promise-icon {
+  color: var(--color-accent-gold);
+  flex-shrink: 0;
 }
 
 @media (max-width: 991px) {
@@ -105,8 +203,18 @@
     text-align: left;
   }
 
-  .ptb-image {
-    max-width: 260px;
+  .ptb-image-frame {
+    max-width: 300px;
+  }
+
+  .ptb-trust {
+    justify-content: center;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .ptb-promise {
+    justify-content: center;
   }
 }
 
@@ -117,5 +225,12 @@
 
   .ptb-title {
     font-size: 1.9rem;
+  }
+}
+
+/* The stamp crowds the photo once it shrinks on phones. */
+@media (max-width: 575px) {
+  .ptb-stamp {
+    display: none;
   }
 }

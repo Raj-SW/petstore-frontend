@@ -22,21 +22,25 @@ a {
   /* Inherits the text color from the parent element */
 }
 
+/* No `color` here on purpose. `a:hover`/`a:visited` have specificity (0,1,1),
+   which outranks a component's own `.some-link { color: … }` (0,1,0) — so
+   re-declaring `color: inherit` in these states silently threw away every
+   component link colour on hover. It made cream links on dark sections
+   invisible the moment you pointed at them.
+
+   The base `a { color: inherit }` above already suppresses the UA blue and
+   purple in every state (author origin beats the UA sheet), so these rules
+   only need to handle the underline. */
 a:visited {
-  color: inherit;
-  /* Ensures visited links have the same color */
+  text-decoration: none;
 }
 
 a:hover {
-  color: inherit;
-  /* Removes hover color change */
   text-decoration: none;
-  /* Ensures no underline appears on hover */
 }
 
 a:active {
-  color: inherit;
-  /* Removes color change on active state */
+  /* Same reason as :hover above — no `color` here. */
   text-decoration: none;
   /* Ensures no underline on active state */
 }

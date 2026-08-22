@@ -31,13 +31,13 @@ describe("HeroSection", () => {
     renderHero();
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /book appointment/i }));
-    expect(screen.getByRole("dialog", { name: /book your appointment/i })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: /book an appointment/i })).toBeTruthy();
   });
 
   it("opens the mobile vet modal on Mobile Vet click", () => {
     renderHero();
     fireEvent.click(screen.getByRole("button", { name: /mobile vet/i }));
-    expect(screen.getByRole("dialog", { name: /need a veterinarian at your location/i })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: /we come to you/i })).toBeTruthy();
   });
 
   it("navigates to /import-export-service on Pet Travel click", () => {
@@ -56,5 +56,10 @@ describe("HeroSection", () => {
     renderHero();
     expect(screen.getByText(/They Can't Speak/i)).toBeTruthy();
     expect(screen.getByText(/We Listen/i)).toBeTruthy();
+  });
+
+  it("renders the new subheading copy", () => {
+    renderHero();
+    expect(screen.getByText(/all in one place for your pet/i)).toBeTruthy();
   });
 });

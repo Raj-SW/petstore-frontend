@@ -84,6 +84,36 @@ export const ptTrustBar = [
   { icon: "support", title: "Ongoing Support", desc: "We're with you all the way" },
 ];
 
+// Service-level descriptions only — no regulatory specifics (quarantine,
+// permits, titre-test windows). Those vary by country and must come from the
+// clinic, never from a guess.
+export const ptDirections = [
+  {
+    id: "import",
+    label: "Into Mauritius",
+    title: "Import a Pet",
+    body: "Bringing your pet to Mauritius. We guide you through the paperwork, health requirements and veterinary checks needed to bring your pet into the country, and we're here when they arrive.",
+    points: [
+      "Travel consultation before you book",
+      "Guidance on the documents your pet needs",
+      "Veterinary examination and health checks",
+      "Support on arrival",
+    ],
+  },
+  {
+    id: "export",
+    label: "Out of Mauritius",
+    title: "Export a Pet",
+    body: "Taking your pet abroad. From destination rules and health certificates to crate checks and departure day, we handle the process end to end so your pet travels safely.",
+    points: [
+      "We check your destination's import rules",
+      "Health certificate issued and endorsed",
+      "Export documentation prepared and verified",
+      "Crate checks and travel preparation",
+    ],
+  },
+];
+
 export const ptFinalCta = {
   title: "Ready to start your pet's journey?",
   subtitle: "Book a consultation with our pet travel experts today.",

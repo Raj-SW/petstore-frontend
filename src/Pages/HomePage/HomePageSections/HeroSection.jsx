@@ -2,7 +2,12 @@ import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import "./HeroSection.css";
-import { FaHome, FaStethoscope, FaTruck, FaShoppingBag } from "react-icons/fa";
+import {
+  FaHome,
+  FaStethoscope,
+  FaTruck,
+  FaShoppingBag,
+} from "react-icons/fa";
 // Re-encoded as WebP — originals were PNGs at small display dimensions
 // (553x370 / 661x370) but 264KB/547KB, a poor format choice for this content.
 import heroLeftBg from "../../../assets/HeroSectionAssets/Hero-Image-left-background.webp";
@@ -51,8 +56,9 @@ const HeroSection = () => {
         style={{ y: yRight }}
       />
 
-      {/* Gradient fade — right image bleeds into center */}
-      <div className="hero-right-fade" aria-hidden="true" />
+      {/* Gradient fades — both photos bleed into the ivory background */}
+      <div className="hero-fade hero-left-fade" aria-hidden="true" />
+      <div className="hero-fade hero-right-fade" aria-hidden="true" />
 
       {/* Content overlay */}
       <div className="hero-overlay">
@@ -65,9 +71,8 @@ const HeroSection = () => {
             <span className="hero-headline-gold">We Listen.</span>
           </motion.h1>
           <motion.p className="hero-body" variants={itemVariants}>
-            Compassionate veterinary care in Piton
-            <br />
-            for the pets you love the most.
+            Veterinary care, pet travel, trusted products and lifelong
+            support — all in one place for your pet.
           </motion.p>
 
           <motion.div className="hero-buttons" variants={itemVariants}>

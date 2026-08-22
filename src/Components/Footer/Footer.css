@@ -46,11 +46,6 @@
   gap: 0.6rem;
 }
 
-.ft-brand-paw {
-  color: var(--color-accent-gold, #d99a2b);
-  font-size: 1.4rem;
-}
-
 .ft-brand-name {
   font-family: var(--font-body);
   font-weight: 700;
@@ -195,8 +190,8 @@
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,35 +204,19 @@
   color: #fff;
 }
 
-.ft-legal {
-  display: flex;
-  gap: 1.2rem;
-}
-
-.ft-legal-link {
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.35) !important;
-  text-decoration: none !important;
-  transition: color 0.2s;
-}
-
-.ft-legal-link:hover {
-  color: rgba(255, 255, 255, 0.7) !important;
-}
-
 /* ════════════════════════════════
    Decorative paw
 ════════════════════════════════ */
 
 .ft-deco-paw {
   position: absolute;
-  bottom: -40px;
-  left: -60px;
+  bottom: -80px;
+  left: -100px;
   width: 380px;
-  opacity: 0.22;
+  /* Was 0.22 and sat behind the newsletter input, muddying its contrast. */
+  opacity: 0.09;
   pointer-events: none;
-  z-index: 1;
+  z-index: 0;
   user-select: none;
 }
 
@@ -276,5 +255,145 @@
     width: 240px;
     left: -30px;
     bottom: -20px;
+  }
+}
+
+/* Content sits above the decorative paw. */
+.ft-container {
+  position: relative;
+  z-index: 2;
+}
+
+.ft-brand-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.ft-tagline--sub {
+  font-size: 0.84rem;
+  opacity: 0.75;
+  margin-top: 0.3rem;
+}
+
+/* ── Clinic essentials ── */
+.ft-clinic {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ft-clinic li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.ft-clinic svg {
+  color: var(--color-accent-gold, #d99a2b);
+  flex-shrink: 0;
+}
+
+.ft-clinic-link {
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-decoration: none !important;
+}
+
+.ft-clinic-link:hover {
+  color: var(--color-accent-gold, #d99a2b) !important;
+}
+
+.ft-clinic-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+.ft-subscribe-text {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
+  margin: 0.25rem 0 0.6rem;
+  line-height: 1.5;
+  max-width: 380px;
+}
+
+/* A link column entry that opens a modal rather than navigating. */
+.ft-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ── Follow + WhatsApp ── */
+/* Social media is "follow us"; WhatsApp is "talk to us" — kept apart on
+   purpose so the contact channel does not read as just another feed. */
+.ft-connect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 2rem;
+}
+
+.ft-follow {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ft-follow-label {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ft-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: 50px;
+  border: 1.5px solid #25d366;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #4ade80 !important;
+  text-decoration: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ft-wa-btn:hover {
+  background: #25d366;
+  color: #fff !important;
+}
+
+@media (max-width: 575px) {
+  .ft-connect {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ft-wa-btn {
+    width: 100%;
+    justify-content: center;
   }
 }

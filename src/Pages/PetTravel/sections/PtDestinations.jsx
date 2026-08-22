@@ -37,6 +37,7 @@ const PtDestinations = () => {
 
         {/* Rules CTA card (dark) */}
         <motion.div
+          id="requirements"
           className="pt-card pt-rules-card"
           {...fadeUp}
           transition={{ ...fadeUp.transition, delay: 0.08 }}

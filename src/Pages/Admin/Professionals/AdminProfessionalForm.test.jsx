@@ -39,7 +39,7 @@ describe("AdminProfessionalForm — create", () => {
     adminProfessionalsApi.create.mockResolvedValue({ data: {} });
     renderAt("/admin/professionals/new");
 
-    fireEvent.change(screen.getByLabelText(/name/i), { target: { value: "Dr New" } });
+    fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Dr New" } });
     fireEvent.change(screen.getByLabelText(/email/i), { target: { value: "new@x.com" } });
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: "12345678" } });
     fireEvent.change(screen.getByLabelText(/address/i), { target: { value: "1 St" } });
@@ -65,7 +65,7 @@ describe("AdminProfessionalForm — create", () => {
     adminProfessionalsApi.create.mockResolvedValue({ data: {} });
     renderAt("/admin/professionals/new");
 
-    fireEvent.change(screen.getByLabelText(/name/i), { target: { value: "Dr New" } });
+    fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Dr New" } });
     fireEvent.change(screen.getByLabelText(/email/i), { target: { value: "new@x.com" } });
     fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: "12345678" } });
     fireEvent.change(screen.getByLabelText(/address/i), { target: { value: "1 St" } });

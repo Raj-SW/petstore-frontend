@@ -42,13 +42,14 @@ const FirstAidCard = ({ number, title, desc }) => (
 );
 
 /* ── Alternating care row ── */
-const CareRow = ({ reverse, icon: Icon, image, heading, body, meta, checks, delay }) => {
+const CareRow = ({ id, reverse, icon: Icon, image, heading, body, meta, checks, delay }) => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.15 });
   const navigate = useNavigate();
 
   return (
     <motion.div
+      id={id}
       ref={ref}
       className={`about-care-row${reverse ? " about-care-row--reverse" : ""}`}
       initial={{ opacity: 0, y: 40 }}
@@ -124,16 +125,17 @@ const CARE_ROWS = [
   {
     icon: FaPhoneAlt,
     image: "https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=720&h=640&fit=crop",
-    heading: "24/7 Emergency Hotline",
-    body: "When your pet needs urgent care at 2 AM, our emergency line connects you directly to a qualified vet. No waiting, no hold music — real help, real fast.",
-    meta: "Response within 5 minutes",
+    heading: "Urgent Care Support",
+    body: "If you are worried your pet needs urgent attention, contact us as soon as you can. We will advise you on availability and the most appropriate next step for your pet.",
+    meta: "Call us for urgent advice",
     checks: [
-      "Immediate triage over the phone",
-      "Dispatch of on-call vet if needed",
+      "Guidance on the phone",
+      "Referral to a veterinary facility when needed",
       "Follow-up care coordination",
     ],
   },
   {
+    id: "team",
     icon: FaUserMd,
     image: "https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?w=720&h=640&fit=crop",
     heading: "Expert Veterinary Team",
@@ -237,7 +239,7 @@ const AboutPage = () => {
               From now on, don&apos;t worry if your pet needs urgent help.
             </h2>
             <p className="about-firstaid-sub">
-              We&apos;ve got you covered — 24 hours a day, seven days a week.
+              Contact us and we will guide you on the right next step.
               And if you ever need to act fast, here are the four key steps to know.
             </p>
             <div className="about-fa-grid">
@@ -258,7 +260,7 @@ const AboutPage = () => {
             <FaPhoneAlt />
           </div>
           <p className="about-emergency-label">
-            Our emergency contact, 24 hours a day
+            Our contact for urgent advice
           </p>
           <p className="about-emergency-hotline">
             Hotline: +230 5758 0480

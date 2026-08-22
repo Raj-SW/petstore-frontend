@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useInView } from "framer-motion";
+import { FaStar, FaDog, FaCat, FaFish, FaWhatsapp, FaArrowRight } from "react-icons/fa";
+import { WHATSAPP_NUMBER } from "../../../Components/AppointmentModal/AppointmentModal";
 import ProductCard from "../../../Components/HelperComponents/ProductCard/ProductCardV2";
 import {
   Carousel,
@@ -10,25 +12,25 @@ import {
 } from "@/Components/ui/carousel";
 import { buildCarouselPlugins } from "./featuredAutoplay";
 import SkeletonCard from "../../../Components/HelperComponents/SkeletonCard/SkeletonCard";
+import CategoryTabs from "../../../Components/HelperComponents/CategoryTabs/CategoryTabs";
 import productsApi from "@/Services/api/productsApi";
 import "./FeaturedProductSection.css";
 
-// Keys must exactly match the category values stored in the DB
+// Category keys must exactly match the values stored in the DB. "Popular" is
+// not a category — it filters on the bestSeller flag instead.
 const TABS = [
-  { key: "general", label: "General" },
-  { key: "dogs",    label: "Dogs" },
-  { key: "cats",    label: "Cats" },
-  { key: "fish",    label: "Fish" },
+  { key: "popular", label: "Popular", icon: FaStar, bestSeller: true },
+  { key: "dogs",    label: "Dogs",    icon: FaDog },
+  { key: "cats",    label: "Cats",    icon: FaCat },
+  { key: "fish",    label: "Fish",    icon: FaFish },
 ];
 
-// "Load all" — featured sets are admin-curated and small; the /products
-// endpoint defaults to limit=10 and has no hard cap, so a generous limit
-// returns every featured item for any realistic catalog.
-const FEATURED_LIMIT = 100;
+// Six per tab, per the spec — a homepage teaser, with Explore Shop for the rest.
+const FEATURED_LIMIT = 6;
 
 const FeaturedProductSection = () => {
-  const [activeTab, setActiveTab] = useState("general");
-  const [products, setProducts] = useState({ cats: [], dogs: [], fish: [], general: [] });
+  const [activeTab, setActiveTab] = useState("popular");
+  const [products, setProducts] = useState({ popular: [], cats: [], dogs: [], fish: [] });
   const [loading, setLoading] = useState(true);
 
   const headerRef = useRef(null);
@@ -60,9 +62,12 @@ const FeaturedProductSection = () => {
   useEffect(() => {
     let resolved = 0;
     const setTabProducts = (key) => (data) => setProducts((prev) => ({ ...prev, [key]: data }));
-    TABS.forEach(({ key }) => {
-      productsApi
-        .getFeaturedByCategory(key, FEATURED_LIMIT)
+    TABS.forEach(({ key, bestSeller }) => {
+      (bestSeller
+        ? productsApi
+          .getProducts({ bestSeller: true, isActive: true, limit: FEATURED_LIMIT })
+          .then((res) => res?.data ?? [])
+        : productsApi.getFeaturedByCategory(key, FEATURED_LIMIT))
         .then(setTabProducts(key))
         .catch((err) => console.error(`Error fetching featured ${key}:`, err))
         .finally(() => {
@@ -71,6 +76,19 @@ const FeaturedProductSection = () => {
         });
     });
   }, []);
+
+  // Popular is driven by the bestSeller flag, which may be set on nothing yet.
+  // Opening the section on an empty tab reads as broken, so fall through to the
+  // first tab that has products — once, and only before the user picks one.
+  const [autoPicked, setAutoPicked] = useState(false);
+  useEffect(() => {
+    if (loading || autoPicked) return;
+    setAutoPicked(true);
+    if (products[activeTab]?.length === 0) {
+      const firstFilled = TABS.find((t) => products[t.key]?.length > 0);
+      if (firstFilled) setActiveTab(firstFilled.key);
+    }
+  }, [loading, autoPicked, products, activeTab]);
 
   const currentProducts = products[activeTab];
 
@@ -110,6 +128,10 @@ const FeaturedProductSection = () => {
                 variantsView={product.variantsView}
                 vetRecommended={product.vetRecommended}
                 bestSeller={product.bestSeller}
+                ratingAvg={product.ratingAvg}
+                reviewCount={product.reviewCount}
+                categories={product.categories}
+                variantLabels={(product.variantsView || []).map((v) => v.label).filter(Boolean)}
               />
             </CarouselItem>
           ))}
@@ -130,51 +152,33 @@ const FeaturedProductSection = () => {
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.5 }}
       >
-        <h2 className="fp-title">Featured Products</h2>
-        <a href="/petshop" className="fp-view-more-btn">View More &rsaquo;</a>
+        <h2 className="fp-title">Recommended by Our Professionals</h2>
       </motion.div>
 
-      {/* Category tabs — sliding pill */}
+      {/* Category tabs — sliding pill (shared with Vet Recommended) */}
       <motion.div
-        className="fp-tabs-wrapper"
         initial={{ opacity: 0, y: 12 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.5, delay: 0.1 }}
       >
-        <div className="fp-tabs">
-          {TABS.map(({ key, label }) => (
-            <button
-              key={key}
-              className={`fp-tab${activeTab === key ? " fp-tab-active" : ""}`}
-              onClick={() => setActiveTab(key)}
-            >
-              {activeTab === key && (
-                <motion.span
-                  className="fp-tab-bg"
-                  layoutId="fp-tab-indicator"
-                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                />
-              )}
-              <span className="fp-tab-label">{label}</span>
-            </button>
-          ))}
-        </div>
+        <CategoryTabs tabs={TABS} active={activeTab} onChange={setActiveTab} />
       </motion.div>
 
       {/* Product carousel */}
       <div className="fp-grid-wrapper">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            className="fp-carousel-shell"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-          >
-            {carouselContent}
-          </motion.div>
-        </AnimatePresence>
+        {/* Enter-only. `AnimatePresence mode="wait"` here could leave the
+            outgoing tab stuck mid-exit, so the incoming tab never mounted and
+            the carousel kept showing the previous category's products. The key
+            change remounts and replays the fade, which is all this needs. */}
+        <motion.div
+          key={activeTab}
+          className="fp-carousel-shell"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          {carouselContent}
+        </motion.div>
 
         {!loading && currentProducts.length > 0 && snaps.length > 1 && (
           <div className="fp-dots">
@@ -189,6 +193,26 @@ const FeaturedProductSection = () => {
             ))}
           </div>
         )}
+      </div>
+
+      <div className="fp-outro">
+        <p className="fp-outro-title">Can&rsquo;t find what you need?</p>
+        <p className="fp-outro-text">
+          Our team can recommend the right product for your pet.
+        </p>
+        <div className="fp-outro-actions">
+          <a href="/petshop" className="fp-outro-btn">
+            Explore Shop <FaArrowRight size={12} aria-hidden="true" />
+          </a>
+          <a
+            href={`https://wa.me/${WHATSAPP_NUMBER}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fp-outro-btn fp-outro-btn--wa"
+          >
+            <FaWhatsapp size={16} aria-hidden="true" /> Ask Us on WhatsApp
+          </a>
+        </div>
       </div>
     </section>
   );

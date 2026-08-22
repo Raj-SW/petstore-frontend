@@ -1,5 +1,6 @@
 import useSEO from "../../hooks/useSEO";
 import PtHero from "./sections/PtHero";
+import PtDirections from "./sections/PtDirections";
 import PtProcess from "./sections/PtProcess";
 import PtDestinations from "./sections/PtDestinations";
 import PtTrustBar from "./sections/PtTrustBar";
@@ -15,6 +16,7 @@ const PetTravelPage = () => {
   return (
     <div className="pt-page">
       <PtHero />
+      <PtDirections />
       <PtProcess />
       <PtDestinations />
       <PtTrustBar />

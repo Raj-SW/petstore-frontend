@@ -19,11 +19,13 @@
   color: var(--color-primary-forest, #001c10);
   letter-spacing: 0.06em; margin: 0;
 }
-.pcts-script {
-  font-family: var(--font-script) !important;
-  font-size: clamp(1.3rem, 2.5vw, 1.7rem);
-  color: var(--color-accent-gold, #d99a2b);
-  margin: 0.2rem 0 0;
+.pcts-subtitle {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--color-text-muted, #666);
+  max-width: 620px;
+  margin: 0.45rem auto 0;
+  line-height: 1.6;
 }
 
 .pcts-editorial {
@@ -45,14 +47,31 @@
 }
 .pcts-thumb { display: none; } /* thumbnails are a phone-only affordance */
 
-.pcts-num {
-  font-family: var(--font-display) !important;
-  font-size: 2rem; line-height: 1;
-  color: #c9bfae;
-  transition: color 0.25s ease;
-  min-width: 2.4rem;
+/* Category badge — replaces the old 01/02/03 counter, which carried no
+   information. One colour per value of the tip model's category enum;
+   .pcts-badge alone is a neutral fallback if the enum ever grows. */
+.pcts-badge {
+  flex-shrink: 0;
+  min-width: 5.6rem;
+  text-align: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(0, 28, 16, 0.07);
+  color: var(--color-text-muted, #666);
 }
-.pcts-row--active .pcts-num { color: var(--color-accent-gold, #d99a2b); }
+
+.pcts-badge--nutrition { background: rgba(28, 157, 84, 0.13); color: #14804a; }
+.pcts-badge--grooming  { background: rgba(198, 92, 154, 0.13); color: #a44680; }
+.pcts-badge--health    { background: rgba(214, 69, 55, 0.12);  color: #b93a2c; }
+.pcts-badge--training  { background: rgba(45, 108, 199, 0.12); color: #2a5fae; }
+.pcts-badge--exercise  { background: rgba(217, 126, 26, 0.14); color: #b3660f; }
+.pcts-badge--dental    { background: rgba(23, 150, 160, 0.13); color: #0f7c85; }
+.pcts-badge--behavior  { background: rgba(124, 87, 189, 0.13); color: #6544a1; }
 
 .pcts-rowbody { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
 .pcts-rowtitle {
@@ -114,11 +133,13 @@
   .pcts-rowtitle { font-size: 1.05rem; }
 }
 
-/* Phone ≤767px: frame hidden, rows gain thumbnails, numbers dropped */
+/* Phone ≤767px: frame hidden, rows gain thumbnails */
 @media (max-width: 767px) {
   .pcts-editorial { grid-template-columns: 1fr; gap: 0; }
   .pcts-frame { display: none; }
-  .pcts-num { display: none; }
+  /* The badge stays (unlike the old counter, it says something) but drops its
+     fixed width so it never squeezes the title on a narrow row. */
+  .pcts-badge { min-width: 0; }
   .pcts-thumb {
     display: flex; align-items: center; justify-content: center;
     width: 64px; height: 64px; border-radius: 12px; overflow: hidden;

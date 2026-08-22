@@ -130,3 +130,23 @@
     padding: 0 2.25rem;
   }
 }
+
+@media (max-width: 575px) {
+}
+
+
+/* Tighter than the shared default — the carousel sits close under the tabs. */
+.vr-filter {
+  margin-bottom: 1.6rem;
+}
+
+.vr-needs-label {
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #777);
+  margin: 0 0 0.6rem;
+}

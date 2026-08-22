@@ -33,12 +33,12 @@ import PetCareTipsSection from "./PetCareTipsSection";
 
 const TIPS = [
   { _id: "t1", slug: "crate-training", title: "Crate training without tears",
-    category: "Behaviour", animalType: "dog", readTime: 4,
+    category: "behavior", animalType: "dog", readTime: 4,
     coverImage: { url: "https://img/crate.jpg" } },
   { _id: "t2", slug: "canary-cage", title: "Setting up the perfect canary cage",
-    category: "Health", animalType: "bird", readTime: 3 }, // no cover image
+    category: "health", animalType: "bird", readTime: 3 }, // no cover image
   { _id: "t3", slug: "monsoon-skin", title: "Monsoon skincare for short coats",
-    category: "Grooming", animalType: "dog" }, // no readTime
+    category: "grooming", animalType: "dog" }, // no readTime
 ];
 
 const renderSection = () =>
@@ -50,16 +50,18 @@ beforeEach(() => {
 });
 
 describe("PetCareTipsSection (editorial index)", () => {
-  it("fetches 3 tips and renders numbered rows linking to detail pages", async () => {
+  it("fetches 3 tips and renders category-tagged rows linking to detail pages", async () => {
     renderSection();
     // findByRole (not findByText): the frame caption duplicates the active
     // row's title text by design (active tip 0 on first render), so a plain
     // text query is ambiguous here.
     await screen.findByRole("link", { name: /Crate training/ });
     expect(tipsApi.getTips).toHaveBeenCalledWith({ limit: 3 });
-    expect(screen.getByText("01")).toBeInTheDocument();
-    expect(screen.getByText("02")).toBeInTheDocument();
-    expect(screen.getByText("03")).toBeInTheDocument();
+    // The 01/02/03 counter is gone — each row is tagged with its category.
+    expect(screen.queryByText("01")).toBeNull();
+    ["behavior", "health", "grooming"].forEach((c) =>
+      expect(screen.getByText(c)).toBeInTheDocument()
+    );
     const row = screen.getByRole("link", { name: /Crate training/ });
     expect(row).toHaveAttribute("href", "/pet-care-tips/crate-training");
   });
@@ -83,7 +85,8 @@ describe("PetCareTipsSection (editorial index)", () => {
     renderSection();
     await screen.findByText("Monsoon skincare for short coats");
     const row = screen.getByRole("link", { name: /Monsoon skincare/ });
-    expect(row.textContent).toMatch(/DOG · GROOMING/i);
+    // Category lives in the badge now, so the meta line is animal type alone.
+    expect(row.textContent).toMatch(/dog/i);
     expect(row.textContent).not.toMatch(/min read/i);
   });
 

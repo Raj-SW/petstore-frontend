@@ -226,6 +226,7 @@ const UserProfile = () => {
 
         {/* Profile column */}
         <motion.aside
+          id="settings"
           className="up-profile-card"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -291,6 +292,7 @@ const UserProfile = () => {
 
         {/* Pets column */}
         <motion.div
+          id="pets"
           className="up-pets-card"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

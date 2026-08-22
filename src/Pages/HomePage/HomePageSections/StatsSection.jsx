@@ -1,12 +1,18 @@
 import { useState, useEffect, useRef } from "react";
 import {
-  motion, AnimatePresence, useInView, useReducedMotion, animate,
+  motion, AnimatePresence, useInView, useReducedMotion,
 } from "framer-motion";
 import {
   FaPaw, FaStar, FaRegStar, FaArrowLeft, FaArrowRight,
+  FaRegCalendarCheck, FaWhatsapp,
 } from "react-icons/fa";
 import feedbackApi from "../../../Services/api/feedbackApi";
 import vetWithDogImg from "../../../assets/StatsSection/vet-with-dog.jpg";
+import TrustClaims from "./TrustClaims";
+import AppointmentModal, {
+  BOOKING_PRESET,
+  WHATSAPP_NUMBER,
+} from "../../../Components/AppointmentModal/AppointmentModal";
 import "./StatsSection.css";
 
 const ease = [0.25, 0.46, 0.45, 0.94];
@@ -35,37 +41,9 @@ const TESTIMONIALS = [
     text: "Five stars without hesitation. The veterinary team diagnosed my dog quickly and the follow-up care was outstanding. This is the only pet store I'll ever trust." },
 ];
 
-// Placeholder truth — swap real figures here. value: null = live average rating.
-const TRUST_STATS = [
-  { value: 100, suffix: "+", decimals: 0, label: "Successful Relocations" },
-  { value: 11, suffix: "", decimals: 0, label: "Certified Professionals" },
-  { value: null, suffix: "★", decimals: 1, label: "Average Rating", fallback: 4.8 },
-];
-
 const AUTO_ADVANCE_MS = 7000;
 const initialOf = (author = "") => (author.trim()[0] || "?").toUpperCase();
 const firstNameOf = (author = "") => author.split(/[\s,]+/).filter(Boolean)[0] || "";
-
-// Gold count-up numeral; renders the final value immediately under reduced motion.
-const CountUp = ({ to, decimals, suffix }) => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const reduced = useReducedMotion();
-  const [val, setVal] = useState(reduced ? to : 0);
-  useEffect(() => {
-    if (!inView) return undefined;
-    if (reduced) { setVal(to); return undefined; }
-    const controls = animate(0, to, {
-      duration: 1.2, ease, onUpdate: (v) => setVal(v),
-    });
-    return () => controls.stop();
-  }, [inView, reduced, to]);
-  return (
-    <span ref={ref} className="ts-stat-value">
-      {val.toFixed(decimals)}{suffix}
-    </span>
-  );
-};
 
 const Stars = ({ rating, size = 14 }) => {
   if (!rating || rating <= 0) return null;
@@ -84,10 +62,10 @@ const Stars = ({ rating, size = 14 }) => {
 const StatsSection = () => {
   const reduced = useReducedMotion();
   const [testimonials, setTestimonials] = useState(TESTIMONIALS);
-  const [avgRating, setAvgRating] = useState(null);
   const [active, setActive] = useState(0);
   const [userTookControl, setUserTookControl] = useState(false);
   const [hovering, setHovering] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
 
   const missionRef = useRef(null);
   const missionInView = useInView(missionRef, { once: true, amount: 0.3 });
@@ -104,13 +82,10 @@ const StatsSection = () => {
               author: fb.role ? `${fb.name}, ${fb.role}` : fb.name,
               text: fb.message,
               rating: fb.rating,
+              source: fb.source,
               photos: (fb.photos || []).map(toPhotoUrl).filter(Boolean),
             }))
           );
-          const rated = items.filter((fb) => Number(fb.rating) > 0);
-          if (rated.length > 0) {
-            setAvgRating(rated.reduce((s, fb) => s + Number(fb.rating), 0) / rated.length);
-          }
         }
       })
       .catch(() => { /* keep hardcoded fallback */ });
@@ -179,30 +154,16 @@ const StatsSection = () => {
           animate={missionInView ? { opacity: 1, x: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.1, ease }}
         >
-          <p className="ts-eyebrow">Our Promise</p>
+          <p className="ts-eyebrow">Real experiences. Real results.</p>
           <h2 className="ts-mission-heading">
-            Your pets, at the heart of everything we do
+            Trusted by Pet Owners Across Mauritius
           </h2>
           <p className="ts-mission-body">
-            From grooming to wellness, we cover every aspect of your pet's
-            needs. Our team stays updated on the latest in pet care to provide
-            the best solutions for you and your furry friends.
+            Every pet deserves compassionate, honest and modern veterinary care.
+            At VitalPaws, we combine experienced veterinarians, trusted products
+            and personalised support to help pets live longer, healthier lives.
           </p>
         </motion.div>
-      </div>
-
-      {/* ── 2. Trust strip ── */}
-      <div className="ts-strip">
-        {TRUST_STATS.map((s) => (
-          <div key={s.label} className="ts-stat">
-            <CountUp
-              to={s.value ?? avgRating ?? s.fallback}
-              decimals={s.decimals}
-              suffix={s.suffix}
-            />
-            <span className="ts-stat-label">{s.label}</span>
-          </div>
-        ))}
       </div>
 
       {/* ── 3. Wall of love ── */}
@@ -251,6 +212,9 @@ const StatsSection = () => {
                 </div>
                 <div className="ts-note-body">
                   <Stars rating={featured?.rating} />
+                  {featured?.source === "google" && (
+                    <span className="ts-source" aria-label="Review from Google">via Google</span>
+                  )}
                   <blockquote className="ts-quote">{featured?.text}</blockquote>
                   <figcaption className="ts-author">— {featured?.author}</figcaption>
                 </div>
@@ -309,6 +273,38 @@ const StatsSection = () => {
           ))}
         </div>
       </div>
+
+      {/* ── 4. Call to action ── */}
+      <div className="ts-cta">
+        <h3 className="ts-cta-title">Looking for trusted veterinary care?</h3>
+        <p className="ts-cta-sub">We&apos;re here for you and your furry family.</p>
+        <div className="ts-cta-actions">
+          <button
+            type="button"
+            className="ts-cta-btn ts-cta-btn--primary"
+            onClick={() => setBookingOpen(true)}
+          >
+            <FaRegCalendarCheck size={15} aria-hidden="true" /> Book an Appointment
+          </button>
+          <a
+            className="ts-cta-btn ts-cta-btn--outline"
+            href={`https://wa.me/${WHATSAPP_NUMBER}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <FaWhatsapp size={16} aria-hidden="true" /> Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+
+      {/* ── 5. Capability claims ── */}
+      <TrustClaims />
+
+      <AppointmentModal
+        open={bookingOpen}
+        onClose={() => setBookingOpen(false)}
+        preset={BOOKING_PRESET}
+      />
     </section>
   );
 };

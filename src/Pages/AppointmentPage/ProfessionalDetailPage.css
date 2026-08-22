@@ -54,3 +54,90 @@
 .pd-availability-list li:last-child { border-bottom: none; }
 .pd-avail-day { color: var(--color-primary-forest, #001c10); font-weight: 600; }
 .pd-avail-hours { color: #5b6b5f; }
+
+/* ── Rating, clinic, address ── */
+.pd-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text-default, #1a2a1a);
+  margin: 0.35rem 0 0;
+}
+
+.pd-stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--color-accent-gold, #d99a2b);
+  fill: currentColor;
+}
+
+.pd-clinic,
+.pd-address {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--color-text-muted, #666);
+  margin: 0.35rem 0 0;
+  text-align: center;
+}
+
+.pd-clinic svg,
+.pd-address svg {
+  color: var(--color-accent-gold, #d99a2b);
+  flex-shrink: 0;
+}
+
+/* ── Species treated ── */
+.pd-species {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+}
+
+.pd-species li {
+  padding: 0.15rem 0.55rem;
+  border-radius: 50px;
+  background: rgba(0, 28, 16, 0.06);
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text-default, #1a2a1a);
+}
+
+/* ── Contact CTAs ── */
+.pd-cta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.pd-cta--outline {
+  background: transparent !important;
+  border: 1.5px solid var(--color-primary-forest, #001c10) !important;
+  color: var(--color-primary-forest, #001c10) !important;
+}
+
+.pd-cta--outline:hover {
+  background: var(--color-primary-forest, #001c10) !important;
+  color: #fff !important;
+}
+
+.pd-contact-link {
+  display: block;
+  margin-top: 0.7rem;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  color: var(--color-text-muted, #777);
+}

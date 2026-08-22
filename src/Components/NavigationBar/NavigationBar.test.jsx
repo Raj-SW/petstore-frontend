@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 // ── Mocks must be declared before component import ──────────────────────────
@@ -35,8 +35,6 @@ vi.mock("react-router-dom", async () => {
 
 // Mock heavy child components that have their own dependencies
 vi.mock("./AddToCart", () => ({ default: () => <div data-testid="add-to-cart" /> }));
-vi.mock("./Dropdowns/ServicesDropdown", () => ({ default: () => <div data-testid="services-dropdown" /> }));
-vi.mock("./Dropdowns/ClinicDropdown", () => ({ default: () => <div data-testid="clinic-dropdown" /> }));
 vi.mock("./Dropdowns/SignUpDropdown", () => ({
   default: ({ showLogin, setShowLogin }) => (
     <div data-testid="signup-dropdown">
@@ -72,7 +70,7 @@ describe("NavigationBar", () => {
     renderNav();
     expect(screen.getByRole("link", { name: /home/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^shop$/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /pet travel/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /pet travel/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /pet care tips/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /contact/i })).toBeInTheDocument();
   });
@@ -164,5 +162,15 @@ describe("NavigationBar", () => {
     await userEvent.click(screen.getByRole("button", { name: /log out/i }));
 
     expect(mockLogout).toHaveBeenCalledTimes(1);
+  });
+
+  it("mobile accordion lists the same Care items as the desktop config", () => {
+    useAuth.mockReturnValue({ user: null, logout: vi.fn(), isAdmin: () => false });
+    renderNav();
+    fireEvent.click(screen.getByRole("button", { name: /open menu/i }));
+    const mobileNav = screen.getByLabelText("Mobile navigation");
+    fireEvent.click(within(mobileNav).getByRole("button", { name: /^Care$/i }));
+    // "Explore All Care" exists only in the shared config, never in the old mobile array
+    expect(screen.getAllByText("Explore All Care").length).toBeGreaterThan(0);
   });
 });

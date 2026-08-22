@@ -1,5 +1,6 @@
 import "bootstrap/dist/css/bootstrap.min.css";
 import HeroSection from "./HomePageSections/HeroSection";
+import TrustStrip from "./HomePageSections/TrustStrip/TrustStrip";
 import ServicesSection from "./HomePageSections/ServicesSection";
 import PetTravelBand from "./HomePageSections/PetTravelBand/PetTravelBand";
 import VetRecommendedSection from "./HomePageSections/VetRecommendedSection/VetRecommendedSection";
@@ -19,6 +20,7 @@ const HomePage = () => {
   return (
     <>
       <HeroSection />
+      <TrustStrip />
       <ServicesSection />
       <PromoBannerCarousel />
       <VetRecommendedSection />
@@ -28,8 +30,8 @@ const HomePage = () => {
       <StatsSection />
       <FeaturedProductSection />
       <FaqSection />
-      <FinalCtaStrip />
       <EngagementSection />
+      <FinalCtaStrip />
     </>
   );
 };

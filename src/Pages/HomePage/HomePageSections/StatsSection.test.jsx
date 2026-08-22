@@ -26,12 +26,17 @@ vi.mock("framer-motion", async () => {
 });
 
 vi.mock("../../../Services/api/feedbackApi", () => ({
-  default: { getFeedback: vi.fn() },
+  default: { getFeedback: vi.fn(), getStats: vi.fn() },
+}));
+
+vi.mock("../../../Services/api/professionalsApi", () => ({
+  default: { getProfessionals: vi.fn() },
 }));
 
 vi.mock("../../../assets/StatsSection/vet-with-dog.jpg", () => ({ default: "vet.jpg" }));
 
 import feedbackApi from "../../../Services/api/feedbackApi";
+import professionalsApi from "../../../Services/api/professionalsApi";
 import StatsSection from "./StatsSection";
 
 const FEEDBACK = [
@@ -47,6 +52,8 @@ const FEEDBACK = [
 beforeEach(() => {
   vi.clearAllMocks();
   feedbackApi.getFeedback.mockResolvedValue({ data: FEEDBACK });
+  feedbackApi.getStats.mockResolvedValue({ data: { googleApproved: 20, avgRating: 5 } });
+  professionalsApi.getProfessionals.mockResolvedValue({ data: [], pagination: { total: 12 } });
 });
 
 describe("StatsSection (trust story band)", () => {
@@ -59,26 +66,12 @@ describe("StatsSection (trust story band)", () => {
     expect(screen.getAllByLabelText("Rated 5 out of 5").length).toBeGreaterThanOrEqual(1);
   });
 
-  it("falls back to hardcoded testimonials when the API rejects", async () => {
+  it("falls back to the hardcoded testimonials when the API rejects", async () => {
     feedbackApi.getFeedback.mockRejectedValue(new Error("boom"));
-    render(<StatsSection />);
-    expect(await screen.findByText(/John Corner, Melbourne/)).toBeInTheDocument();
-  });
-
-  it("computes the live average rating from rated items only", async () => {
-    render(<StatsSection />);
-    await screen.findByText(/follow-up care was outstanding/);
-    // (5 + 4) / 2 = 4.5 — the rating-0 item is excluded
-    expect(screen.getByText("4.5★")).toBeInTheDocument();
-  });
-
-  it("uses the fallback average when no items carry ratings", async () => {
-    feedbackApi.getFeedback.mockResolvedValue({
-      data: [{ _id: "x", name: "NoStars", rating: 0, message: "nice" }],
-    });
-    render(<StatsSection />);
-    await screen.findByText(/nice/);
-    expect(screen.getByText("4.8★")).toBeInTheDocument();
+    const { container } = render(<StatsSection />);
+    await waitFor(() =>
+      expect(container.querySelector(".ts-author").textContent).toMatch(/John Corner, Melbourne/i)
+    );
   });
 
   it("clicking a marquee chip features that testimonial and marks it pressed", async () => {
@@ -122,13 +115,11 @@ describe("StatsSection (trust story band)", () => {
     expect(img.getAttribute("src")).toBe("https://img/x.jpg");
   });
 
-  it("renders the mission headline and all three trust labels", async () => {
+  it("renders the merged heading", async () => {
     render(<StatsSection />);
     await screen.findByText(/follow-up care was outstanding/);
-    expect(screen.getByText(/at the heart of everything we do/i)).toBeInTheDocument();
-    expect(screen.getByText("Successful Relocations")).toBeInTheDocument();
-    expect(screen.getByText("Certified Professionals")).toBeInTheDocument();
-    expect(screen.getByText("Average Rating")).toBeInTheDocument();
+    expect(document.querySelector(".ts-mission-heading").textContent)
+      .toMatch(/Trusted by Pet Owners Across Mauritius/i);
   });
 
   it("dot N selects testimonial N", async () => {
@@ -151,5 +142,47 @@ describe("StatsSection (trust story band)", () => {
     render(<StatsSection />);
     await screen.findByText(/follow-up care was outstanding/);
     expect(document.querySelector('.ts-track[aria-hidden="true"]')).toBeNull();
+  });
+
+  it("badges a google-source review", async () => {
+    feedbackApi.getFeedback.mockResolvedValue({ data: [
+      { _id: "g1", name: "Nal Raj", rating: 5, message: "Great place, very helpful.", source: "google" },
+    ] });
+    render(<StatsSection />);
+    expect(await screen.findByText(/Great place, very helpful/i)).toBeInTheDocument();
+    expect(screen.getByText(/via Google/i)).toBeInTheDocument();
+  });
+
+  it("leads with the merged trust heading", async () => {
+    const { container } = render(<StatsSection />);
+    await waitFor(() =>
+      expect(container.querySelector(".ts-mission-heading").textContent).toMatch(
+        /Trusted by Pet Owners Across Mauritius/i
+      )
+    );
+  });
+
+  it("shows the new promise copy", async () => {
+    const { container } = render(<StatsSection />);
+    await waitFor(() =>
+      expect(container.querySelector(".ts-mission-body").textContent).toMatch(
+        /Every pet deserves compassionate, honest and modern/i
+      )
+    );
+  });
+
+  it("renders the trust claims line", async () => {
+    const { container } = render(<StatsSection />);
+    await waitFor(() => expect(container.querySelector(".tc-line")).toBeTruthy());
+    const claims = container.querySelector(".tc-line").textContent;
+    expect(claims).toMatch(/Licensed veterinarians/i);
+    expect(claims).toMatch(/Secure online booking/i);
+  });
+
+  it("offers a booking CTA that opens the appointment modal", async () => {
+    const { container } = render(<StatsSection />);
+    await waitFor(() => expect(container.querySelector(".ts-cta-btn--primary")).toBeTruthy());
+    fireEvent.click(container.querySelector(".ts-cta-btn--primary"));
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeTruthy());
   });
 });

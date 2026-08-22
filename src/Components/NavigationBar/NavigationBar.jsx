@@ -9,11 +9,6 @@ import {
   FaTimes,
   FaBars,
   FaChevronDown,
-  FaThLarge,
-  FaStethoscope,
-  FaInfoCircle,
-  FaUsers,
-  FaImages,
 } from "react-icons/fa";
 import vitalPawsLogo from "../../assets/NavBar Assets/Vital-paws-logo.png";
 import pawsImg from "../../assets/NavBar Assets/Paws.png";
@@ -21,8 +16,13 @@ import { useAuth } from "../../context/AuthContext";
 import AddToCart from "./AddToCart";
 import SignUpDropdown from "./Dropdowns/SignUpDropdown";
 import CurrencySelector from "../HelperComponents/CurrencySelector/CurrencySelector";
-import ServicesDropdown from "./Dropdowns/ServicesDropdown";
-import ClinicDropdown from "./Dropdowns/ClinicDropdown";
+import MegaMenu from "./Dropdowns/MegaMenu";
+import { CARE_MENU, TRAVEL_MENU, CLINIC_MENU, ACCOUNT_MENU } from "./Dropdowns/megaMenuConfig";
+import AppointmentModal, {
+  BOOKING_PRESET,
+  MOBILE_VET_PRESET,
+  TRAVEL_PRESET,
+} from "../AppointmentModal/AppointmentModal";
 import "./NavigationBar.css";
 
 // "Pet Travel" (Import & Export) is now its own top-level link, not part of Care.
@@ -41,22 +41,11 @@ const isServicesPathActive = (pathname) =>
 const isClinicPathActive = (pathname) =>
   CLINIC_PATHS.some((p) => pathname.startsWith(p));
 
-const MOBILE_SERVICE_ITEMS = [
-  { label: "All Services", href: "/services", icon: FaThLarge },
-  { label: "Find a Professional", href: "/appointments", icon: FaStethoscope },
-];
-
-const MOBILE_CLINIC_ITEMS = [
-  { label: "About", href: "/about", icon: FaInfoCircle },
-  { label: "Meet the Team", href: "/about", icon: FaUsers },
-  { label: "Inside VitalPaws", href: "/gallery", icon: FaImages },
-];
-
 const NAV_LINKS = [
   { label: "Home", href: "/home" },
   { label: "Care", href: "/services", dropdown: "services" },
   { label: "Shop", href: "/petshop" },
-  { label: "Pet Travel", href: "/import-export-service" },
+  { label: "Pet Travel", href: "/import-export-service", dropdown: "travel" },
   { label: "Pet Care Tips", href: "/pet-care-tips" },
   { label: "Our Clinic", href: "/about", dropdown: "clinic" },
   { label: "Contact", href: "/contact" },
@@ -72,13 +61,18 @@ const NavigationBar = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [clinicOpen, setClinicOpen] = useState(false);
+  const [travelOpen, setTravelOpen] = useState(false);
+  const [modalPreset, setModalPreset] = useState(null);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [mobileClinicOpen, setMobileClinicOpen] = useState(false);
+  const [mobileTravelOpen, setMobileTravelOpen] = useState(false);
 
   const mobileMenuRef = useRef(null);
   const userMenuRef = useRef(null);
   const servicesWrapRef = useRef(null);
   const clinicWrapRef = useRef(null);
+  const travelWrapRef = useRef(null);
+  const hoverTimer = useRef(null);
 
   // Esc closes all menus
   useEffect(() => {
@@ -88,11 +82,15 @@ const NavigationBar = () => {
         setUserMenuOpen(false);
         setServicesOpen(false);
         setClinicOpen(false);
+        setTravelOpen(false);
       }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  // Clear any pending hover-open timer on unmount
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   // Click-outside closes user menu + Care/Our Clinic dropdowns
   useEffect(() => {
@@ -106,10 +104,13 @@ const NavigationBar = () => {
       if (clinicOpen && clinicWrapRef.current && !clinicWrapRef.current.contains(e.target)) {
         setClinicOpen(false);
       }
+      if (travelOpen && travelWrapRef.current && !travelWrapRef.current.contains(e.target)) {
+        setTravelOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [userMenuOpen, servicesOpen, clinicOpen]);
+  }, [userMenuOpen, servicesOpen, clinicOpen, travelOpen]);
 
   // Focus mobile menu when opened
   useEffect(() => {
@@ -131,6 +132,7 @@ const NavigationBar = () => {
     if (!mobileMenuOpen) {
       setMobileServicesOpen(false);
       setMobileClinicOpen(false);
+      setMobileTravelOpen(false);
     }
   }, [mobileMenuOpen]);
 
@@ -149,6 +151,36 @@ const NavigationBar = () => {
     setUserMenuOpen(false);
     setServicesOpen(false);
   };
+
+  const MENU_SETTERS = {
+    care: setServicesOpen,
+    travel: setTravelOpen,
+    clinic: setClinicOpen,
+  };
+
+  const openMenu = (name) => {
+    Object.entries(MENU_SETTERS).forEach(([n, set]) => set(n === name));
+  };
+
+  const closeAllMenus = () => Object.values(MENU_SETTERS).forEach((set) => set(false));
+
+  const handleMenuEnter = (name) => () => {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => openMenu(name), 150);
+  };
+
+  const handleMenuLeave = () => {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(closeAllMenus, 200);
+  };
+
+  const ACTION_PRESETS = {
+    booking: BOOKING_PRESET,
+    mobileVet: MOBILE_VET_PRESET,
+    travelQuote: TRAVEL_PRESET,
+  };
+
+  const handleMenuAction = (action) => setModalPreset(ACTION_PRESETS[action] ?? null);
 
   return (
     <>
@@ -172,47 +204,42 @@ const NavigationBar = () => {
           <ul className="nav-links">
             {NAV_LINKS.map(({ label, href, dropdown }) => {
               let linkElement;
-              if (dropdown === "services") {
+              if (dropdown) {
+                const MENUS = {
+                  services: { items: CARE_MENU, open: servicesOpen, name: "care",
+                              active: isServicesActive(), aria: "Care menu", ref: servicesWrapRef },
+                  travel:   { items: TRAVEL_MENU, open: travelOpen, name: "travel",
+                              active: isActive("/import-export-service"), aria: "Pet Travel menu", ref: travelWrapRef },
+                  clinic:   { items: CLINIC_MENU, open: clinicOpen, name: "clinic",
+                              active: isClinicActive(), aria: "Our Clinic menu", ref: clinicWrapRef },
+                };
+                const m = MENUS[dropdown];
                 linkElement = (
-                  <div className="nav-services-trigger-wrap" ref={servicesWrapRef}>
+                  <div
+                    className="nav-services-trigger-wrap"
+                    ref={m.ref}
+                    onMouseEnter={handleMenuEnter(m.name)}
+                    onMouseLeave={handleMenuLeave}
+                  >
                     <button
                       type="button"
-                      className={`nav-link-item nav-services-trigger${isServicesActive() ? " active" : ""}`}
-                      onClick={() => setServicesOpen((s) => !s)}
-                      aria-expanded={servicesOpen}
+                      className={`nav-link-item nav-services-trigger${m.active ? " active" : ""}`}
+                      onClick={() => (m.open ? closeAllMenus() : openMenu(m.name))}
+                      aria-expanded={m.open}
                       aria-haspopup="menu"
                     >
                       {label}
                       <FaChevronDown
                         size={10}
-                        className={`nav-services-chev${servicesOpen ? " open" : ""}`}
+                        className={`nav-services-chev${m.open ? " open" : ""}`}
                       />
                     </button>
-                    <ServicesDropdown
-                      open={servicesOpen}
-                      onClose={() => setServicesOpen(false)}
-                    />
-                  </div>
-                );
-              } else if (dropdown === "clinic") {
-                linkElement = (
-                  <div className="nav-services-trigger-wrap" ref={clinicWrapRef}>
-                    <button
-                      type="button"
-                      className={`nav-link-item nav-services-trigger${isClinicActive() ? " active" : ""}`}
-                      onClick={() => setClinicOpen((s) => !s)}
-                      aria-expanded={clinicOpen}
-                      aria-haspopup="menu"
-                    >
-                      {label}
-                      <FaChevronDown
-                        size={10}
-                        className={`nav-services-chev${clinicOpen ? " open" : ""}`}
-                      />
-                    </button>
-                    <ClinicDropdown
-                      open={clinicOpen}
-                      onClose={() => setClinicOpen(false)}
+                    <MegaMenu
+                      open={m.open}
+                      onClose={closeAllMenus}
+                      items={m.items}
+                      ariaLabel={m.aria}
+                      onAction={handleMenuAction}
                     />
                   </div>
                 );
@@ -227,7 +254,12 @@ const NavigationBar = () => {
                   </a>
                 );
               } else {
-                linkElement = <span className="nav-link-item nav-link-disabled">{label}</span>;
+                linkElement = (
+                  <span className="nav-link-item nav-link-disabled">
+                    {label}
+                    <span className="nav-soon-badge">Coming soon</span>
+                  </span>
+                );
               }
               return (
                 <li key={label} className={dropdown ? "nav-link-services-wrap" : ""}>
@@ -273,18 +305,12 @@ const NavigationBar = () => {
                       exit={{ opacity: 0, y: -8, scale: 0.98 }}
                       transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
                     >
-                      <a href="/profile" onClick={handleNav("/profile")} className="nav-menu-item">
-                        <FaUser size={14} />
-                        <span>Profile</span>
-                      </a>
-                      <a href="/my-orders" onClick={handleNav("/my-orders")} className="nav-menu-item">
-                        <span style={{ fontSize: "14px" }}>📦</span>
-                        <span>My Orders</span>
-                      </a>
-                      <a href="/my-subscriptions" onClick={handleNav("/my-subscriptions")} className="nav-menu-item">
-                        <span style={{ fontSize: "14px" }}>🔁</span>
-                        <span>My Subscriptions</span>
-                      </a>
+                      <MegaMenu
+                        inline
+                        open={userMenuOpen}
+                        onClose={() => setUserMenuOpen(false)}
+                        items={ACCOUNT_MENU}
+                      />
                       {isAdmin() && (
                         <>
                           <div className="nav-menu-divider" />
@@ -395,16 +421,29 @@ const NavigationBar = () => {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
                   >
-                    {MOBILE_SERVICE_ITEMS.map(({ label, href, icon: Icon }) => (
-                      <a
-                        key={href}
-                        href={href}
-                        className={`mobile-sub-link${location.pathname.startsWith(href) ? " active" : ""}`}
-                        onClick={handleNav(href)}
-                      >
-                        <Icon size={13} className="mobile-sub-icon" />
-                        {label}
-                      </a>
+                    {CARE_MENU.map(({ key, label, href, icon: Icon, comingSoon, action, external }) => (
+                      comingSoon ? (
+                        <span key={key} className="mobile-sub-link mobile-sub-link--soon" aria-disabled="true">
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                          <span className="nav-soon-badge">Coming soon</span>
+                        </span>
+                      ) : (
+                        <a
+                          key={key}
+                          href={href || "#"}
+                          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          onClick={
+                            action
+                              ? (e) => { e.preventDefault(); handleMenuAction(action); setMobileMenuOpen(false); }
+                              : handleNav(href)
+                          }
+                          className={`mobile-sub-link${href && location.pathname.startsWith(href.split("?")[0].split("#")[0]) ? " active" : ""}`}
+                        >
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                        </a>
+                      )
                     ))}
                   </motion.div>
                 )}
@@ -420,14 +459,58 @@ const NavigationBar = () => {
               Shop
             </a>
 
-            {/* Pet Travel (was inside the Care dropdown) */}
-            <a
-              href="/import-export-service"
-              className={`mobile-menu-link${isActive("/import-export-service") ? " active" : ""}`}
-              onClick={handleNav("/import-export-service")}
-            >
-              Pet Travel
-            </a>
+            {/* Pet Travel accordion */}
+            <div className="mobile-services-group">
+              <button
+                type="button"
+                className={`mobile-menu-link mobile-services-trigger${isActive("/import-export-service") ? " active" : ""}`}
+                onClick={() => setMobileTravelOpen((s) => !s)}
+                aria-expanded={mobileTravelOpen}
+              >
+                <span>Pet Travel</span>
+                <FaChevronDown
+                  size={12}
+                  className={`mobile-services-chev${mobileTravelOpen ? " open" : ""}`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {mobileTravelOpen && (
+                  <motion.div
+                    className="mobile-services-sub"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+                  >
+                    {TRAVEL_MENU.map(({ key, label, href, icon: Icon, comingSoon, action, external }) => (
+                      comingSoon ? (
+                        <span key={key} className="mobile-sub-link mobile-sub-link--soon" aria-disabled="true">
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                          <span className="nav-soon-badge">Coming soon</span>
+                        </span>
+                      ) : (
+                        <a
+                          key={key}
+                          href={href || "#"}
+                          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          onClick={
+                            action
+                              ? (e) => { e.preventDefault(); handleMenuAction(action); setMobileMenuOpen(false); }
+                              : handleNav(href)
+                          }
+                          className={`mobile-sub-link${href && location.pathname.startsWith(href.split("?")[0].split("#")[0]) ? " active" : ""}`}
+                        >
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                        </a>
+                      )
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             {/* Pet Care Tips */}
             <a
@@ -462,16 +545,29 @@ const NavigationBar = () => {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
                   >
-                    {MOBILE_CLINIC_ITEMS.map(({ label, href, icon: Icon }) => (
-                      <a
-                        key={label}
-                        href={href}
-                        className={`mobile-sub-link${location.pathname.startsWith(href) ? " active" : ""}`}
-                        onClick={handleNav(href)}
-                      >
-                        <Icon size={13} className="mobile-sub-icon" />
-                        {label}
-                      </a>
+                    {CLINIC_MENU.map(({ key, label, href, icon: Icon, comingSoon, action, external }) => (
+                      comingSoon ? (
+                        <span key={key} className="mobile-sub-link mobile-sub-link--soon" aria-disabled="true">
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                          <span className="nav-soon-badge">Coming soon</span>
+                        </span>
+                      ) : (
+                        <a
+                          key={key}
+                          href={href || "#"}
+                          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          onClick={
+                            action
+                              ? (e) => { e.preventDefault(); handleMenuAction(action); setMobileMenuOpen(false); }
+                              : handleNav(href)
+                          }
+                          className={`mobile-sub-link${href && location.pathname.startsWith(href.split("?")[0].split("#")[0]) ? " active" : ""}`}
+                        >
+                          <Icon size={13} className="mobile-sub-icon" />
+                          {label}
+                        </a>
+                      )
                     ))}
                   </motion.div>
                 )}
@@ -525,6 +621,12 @@ const NavigationBar = () => {
           </div>
         </nav>
       </div>
+
+      <AppointmentModal
+        open={Boolean(modalPreset)}
+        onClose={() => setModalPreset(null)}
+        preset={modalPreset ?? BOOKING_PRESET}
+      />
     </>
   );
 };

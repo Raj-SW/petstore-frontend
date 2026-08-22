@@ -21,7 +21,7 @@ const TimelineStep = ({ step, index }) => (
 );
 
 const PtProcess = () => (
-  <section className="pt-section pt-process" aria-labelledby="pt-process-title">
+  <section id="guide" className="pt-section pt-process" aria-labelledby="pt-process-title">
     <SectionHeading
       id="pt-process-title"
       label={ptProcess.label}
