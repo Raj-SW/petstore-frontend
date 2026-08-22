@@ -14,6 +14,7 @@ import vitalPawsLogo from "../../assets/NavBar Assets/Vital-paws-logo.png";
 import pawsImg from "../../assets/NavBar Assets/Paws.png";
 import { useAuth } from "../../context/AuthContext";
 import AddToCart from "./AddToCart";
+import LanguageToggle from "../HelperComponents/LanguageToggle/LanguageToggle";
 import SignUpDropdown from "./Dropdowns/SignUpDropdown";
 import MegaMenu from "./Dropdowns/MegaMenu";
 import { CARE_MENU, TRAVEL_MENU, CLINIC_MENU, ACCOUNT_MENU } from "./Dropdowns/megaMenuConfig";
@@ -272,6 +273,7 @@ const NavigationBar = () => {
           <div className="nav-actions">
             {/* Desktop-only: currency + account (hidden < 992px; moved into the drawer on mobile) */}
             <div className="nav-actions-desktop">
+            <LanguageToggle />
             {user ? (
               <div className="nav-user-wrap" ref={userMenuRef}>
                 <button
