@@ -1,33 +1,22 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { fetchRates, detectCurrency, detectCurrencyByIP, SUPPORTED_CURRENCIES } from '../Services/api/exchangeRatesService';
+import { fetchRates, SUPPORTED_CURRENCIES } from '../Services/api/exchangeRatesService';
 
 const CurrencyContext = createContext(null);
 
 const LS_KEY = 'vp_selected_currency';
 
 export const CurrencyProvider = ({ children }) => {
+  // The site quotes MUR. Without the navbar picker there is no way to change
+  // this at runtime, so it must not be guessed from locale or IP — a visitor
+  // detected as EUR would have been stuck seeing euros with no way back.
   const [selectedCurrency, setSelectedCurrency] = useState(() => {
-    return localStorage.getItem(LS_KEY) || detectCurrency();
+    return localStorage.getItem(LS_KEY) || 'MUR';
   });
   const [rates, setRates] = useState({ MUR: 1 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchRates().then(r => { setRates(r); setLoading(false); });
-  }, []);
-
-  // Auto-detect currency from the visitor's location (IP geo) — only when the
-  // user hasn't explicitly chosen one. Does not persist, so an explicit pick
-  // (which sets LS_KEY via setCurrency) always wins.
-  useEffect(() => {
-    if (localStorage.getItem(LS_KEY)) return undefined;
-    let cancelled = false;
-    detectCurrencyByIP().then((code) => {
-      if (!cancelled && code && !localStorage.getItem(LS_KEY)) {
-        setSelectedCurrency(code);
-      }
-    });
-    return () => { cancelled = true; };
   }, []);
 
   const setCurrency = useCallback((code) => {

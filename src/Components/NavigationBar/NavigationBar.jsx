@@ -15,7 +15,6 @@ import pawsImg from "../../assets/NavBar Assets/Paws.png";
 import { useAuth } from "../../context/AuthContext";
 import AddToCart from "./AddToCart";
 import SignUpDropdown from "./Dropdowns/SignUpDropdown";
-import CurrencySelector from "../HelperComponents/CurrencySelector/CurrencySelector";
 import MegaMenu from "./Dropdowns/MegaMenu";
 import { CARE_MENU, TRAVEL_MENU, CLINIC_MENU, ACCOUNT_MENU } from "./Dropdowns/megaMenuConfig";
 import AppointmentModal, {
@@ -273,7 +272,6 @@ const NavigationBar = () => {
           <div className="nav-actions">
             {/* Desktop-only: currency + account (hidden < 992px; moved into the drawer on mobile) */}
             <div className="nav-actions-desktop">
-            <CurrencySelector />
             {user ? (
               <div className="nav-user-wrap" ref={userMenuRef}>
                 <button
@@ -385,7 +383,6 @@ const NavigationBar = () => {
           <div className="mobile-menu-content">
             {/* Currency (desktop shows it in the top bar; on mobile it lives here) */}
             <div className="mobile-currency-wrap">
-              <CurrencySelector />
             </div>
 
             {/* Home */}
