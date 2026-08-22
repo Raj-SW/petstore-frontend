@@ -5,7 +5,6 @@ import {
   FaWhatsapp,
   FaMapMarkerAlt,
   FaPhoneAlt,
-  FaCalendarAlt,
   FaCheckCircle,
   FaStar,
   FaLock,
@@ -29,6 +28,17 @@ const HOUSE_EASE = [0.25, 0.46, 0.45, 0.94];
 
 const waUrl = (msg) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+// Mauritius numbers only: +230 followed by exactly 8 digits. Accepts the
+// country code written as +230, 00230 or 230, and ignores spaces, dashes and
+// brackets so people can type it however they normally would.
+const MU_PHONE = /^(?:\+?230|00230)?(\d{8})$/;
+
+export const normaliseMuPhone = (raw) => {
+  const cleaned = String(raw || "").replace(/[\s().-]/g, "");
+  const m = cleaned.match(MU_PHONE);
+  return m ? `+230${m[1]}` : null;
+};
 
 const FOCUSABLE_SELECTOR =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -58,7 +68,7 @@ const StepProgress = ({ current, total, label }) => (
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}
-          className={`am-progress-dot${i <= current ? " am-progress-dot--done" : ""}`}
+          className={`am-progress-dot${i < current ? " am-progress-dot--done" : ""}${i === current ? " am-progress-dot--current" : ""}`}
           aria-hidden="true"
         />
       ))}
@@ -77,21 +87,6 @@ const StepProgress = ({ current, total, label }) => (
 // ── Content blocks ──────────────────────────────────────────────────────────
 const Block = ({ block }) => {
   switch (block.type) {
-    case "hours":
-      return (
-        <div className="am-block am-block-hours">
-          {block.heading && <p className="am-block-heading">{block.heading}</p>}
-          <ul className="am-hours">
-            {block.items.map((line) => (
-              <li key={line}>
-                <FaCalendarAlt size={13} className="am-hours-icon" aria-hidden="true" />
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
-      );
-
     case "checks":
       return (
         <div className="am-block am-block-checks">
@@ -414,6 +409,18 @@ const AppointmentModal = ({ open, onClose, preset }) => {
     (f) => f.required && !String(values[f.key] ?? "").trim()
   );
 
+  // Returns an error string for the current step, or "" when it is good to go.
+  const stepError = () => {
+    if (missingField) {
+      return `${missingField.label.replace(/\s*\*$/, "")} is required.`;
+    }
+    const hasPhone = (step?.fields || []).some((f) => f.key === "phone");
+    if (hasPhone && values.phone && !normaliseMuPhone(values.phone)) {
+      return "Enter a Mauritius number: +230 followed by 8 digits.";
+    }
+    return "";
+  };
+
   const buildPayload = () => {
     const keys = steps.flatMap((s) => (s.fields || []).map((f) => f.key));
     const payload = {};
@@ -431,14 +438,17 @@ const AppointmentModal = ({ open, onClose, preset }) => {
   };
 
   const submit = async () => {
-    if (missingField) {
-      setError(`${missingField.label.replace(/\s*\*$/, "")} is required.`);
+    const problem = stepError();
+    if (problem) {
+      setError(problem);
       return;
     }
     setSubmitting(true);
     setError("");
     try {
       const payload = buildPayload();
+      // Store one canonical format regardless of how it was typed.
+      if (payload.phone) payload.phone = normaliseMuPhone(payload.phone) ?? payload.phone;
       if (preset.kind === "mobile-vet") {
         let body = payload;
         if (photo) {
@@ -462,8 +472,9 @@ const AppointmentModal = ({ open, onClose, preset }) => {
   };
 
   const next = () => {
-    if (missingField) {
-      setError(`${missingField.label.replace(/\s*\*$/, "")} is required.`);
+    const problem = stepError();
+    if (problem) {
+      setError(problem);
       return;
     }
     setError("");

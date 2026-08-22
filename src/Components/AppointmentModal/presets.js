@@ -60,11 +60,6 @@ export const BOOKING_PRESET = {
           rating: "Trusted by pet owners",
         },
         {
-          type: "hours",
-          heading: "Our consultation hours",
-          items: CONSULTATION_DAYS.map((d) => `${d} — 4:30 PM – 6:00 PM`),
-        },
-        {
           type: "note",
           heading: "Don't see a suitable time?",
           text: "Home visits and special appointments may be available. Contact us directly.",

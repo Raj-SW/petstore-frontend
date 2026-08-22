@@ -40,6 +40,7 @@ vi.mock("../../Services/api/serviceRequestsApi", () => ({
 }));
 
 import AppointmentModal, {
+  normaliseMuPhone,
   BOOKING_PRESET,
   MOBILE_VET_PRESET,
   TRAVEL_PRESET,
@@ -70,11 +71,12 @@ beforeEach(() => {
 });
 
 describe("AppointmentModal (booking preset)", () => {
-  it("opens on the trust step with hours and the progress bar", () => {
+  it("opens on the trust step with the progress bar", () => {
     openBooking();
     expect(screen.getByText("Book an Appointment")).toBeInTheDocument();
     expect(screen.getByText("Why book with VitalPaws?")).toBeInTheDocument();
-    expect(screen.getAllByText(/4:30 PM – 6:00 PM/).length).toBe(4);
+    // Consultation hours were removed from this step.
+    expect(screen.queryByText(/4:30 PM/)).not.toBeInTheDocument();
     expect(screen.getByText(/Step 1 of 3/)).toBeInTheDocument();
   });
 
@@ -105,7 +107,7 @@ describe("AppointmentModal (booking preset)", () => {
     expect(submitAppointment).toHaveBeenCalledWith(
       expect.objectContaining({
         ownerName: "Raj",
-        phone: "57580480",
+        phone: "+23057580480",
         petName: "Rex",
         petType: "Dog",
         reason: "Vaccination",
@@ -212,5 +214,19 @@ describe("AppointmentModal (shell)", () => {
     rerender(<AppointmentModal open={false} onClose={() => {}} preset={BOOKING_PRESET} />);
     rerender(<AppointmentModal open onClose={() => {}} preset={BOOKING_PRESET} />);
     expect(screen.getByText(/Step 1 of 3/)).toBeInTheDocument();
+  });
+});
+
+describe("normaliseMuPhone", () => {
+  it("accepts a Mauritius number however the country code is written", () => {
+    for (const input of ["+230 5758 0480", "00230 57580480", "230-5758-0480", "57580480", "5758 0480"]) {
+      expect(normaliseMuPhone(input)).toBe("+23057580480");
+    }
+  });
+
+  it("rejects anything that is not 8 national digits", () => {
+    for (const bad of ["", "12345", "575804801", "+33 6 12 34 56 78", "abcdefgh", "+1 415 555 0100"]) {
+      expect(normaliseMuPhone(bad)).toBeNull();
+    }
   });
 });
