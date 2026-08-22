@@ -11,6 +11,7 @@ import AppointmentModal, {
   MOBILE_VET_PRESET,
   WHATSAPP_NUMBER,
 } from "../AppointmentModal/AppointmentModal";
+import { CONSULTATION_DAYS, CONSULTATION_TIME } from "../AppointmentModal/presets";
 import "./Footer.css";
 
 // Follow-us accounts only. WhatsApp is a contact channel, not a feed, so it
@@ -115,18 +116,17 @@ const Footer = () => {
                   +230 5758 0480
                 </a>
               </li>
-              <li>
+              <li className="ft-clinic-hours">
                 <FaRegClock size={12} aria-hidden="true" />
-                {/* Opens the booking modal, whose first step lists the hours —
-                    they stay defined in one place instead of being copied here
-                    and going stale. */}
-                <button
-                  type="button"
-                  className="ft-clinic-link ft-clinic-btn"
-                  onClick={() => setModalPreset(BOOKING_PRESET)}
-                >
-                  View clinic hours
-                </button>
+                {/* Stated here rather than behind a button: the booking modal
+                    no longer lists hours, so "View clinic hours" opened a
+                    dialog that did not contain any. Days and time come from
+                    presets.js so they cannot drift from the booking form. */}
+                <span>
+                  {CONSULTATION_DAYS.map((d) => d.slice(0, 3)).join(", ")}
+                  <br />
+                  {CONSULTATION_TIME}
+                </span>
               </li>
             </ul>
 

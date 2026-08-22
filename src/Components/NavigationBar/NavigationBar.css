@@ -492,10 +492,18 @@
 
 /* ── Responsive ── */
 
-@media (max-width: 1199px) {
+/* Tightened well above the old 1199px cut-off: translated labels are longer
+   than the English ones they were measured against ("Login" -> "Connexion"),
+   and at 1272px the actions column was pushed 42px off-screen, giving the
+   whole page a horizontal scrollbar. */
+@media (max-width: 1439px) {
   .nav-link-item {
     font-size: 0.83rem !important;
     padding: 0.45rem 0.6rem;
+  }
+
+  .nav-inner {
+    gap: 0.75rem;
   }
 }
 

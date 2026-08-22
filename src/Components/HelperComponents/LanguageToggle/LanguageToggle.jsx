@@ -97,7 +97,10 @@ const LanguageToggle = () => {
   const current = LANGS.find((l) => l.code === lang) ?? LANGS[0];
 
   return (
-    <div className="lt-wrap" ref={wrapRef}>
+    // translate="no": the switcher must never translate its own labels, or
+    // "Français" comes back as "English" and the menu offers the language you
+    // are already reading.
+    <div className="lt-wrap" ref={wrapRef} translate="no">
       <button
         type="button"
         className="lt-btn"

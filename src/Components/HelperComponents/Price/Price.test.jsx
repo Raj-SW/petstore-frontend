@@ -1,110 +1,39 @@
-/**
- * Tests for the Price component.
- * useCurrency is mocked so tests don't need a real CurrencyProvider.
- */
+import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import Price from '@/Components/HelperComponents/Price/Price';
+import { CurrencyProvider } from '../../../context/CurrencyContext';
+import Price from './Price';
 
-// Mock the whole context module — factory runs BEFORE any import
-vi.mock('@/context/CurrencyContext', () => ({
-  useCurrency: vi.fn(),
-}));
+const renderPrice = (props) =>
+  render(<CurrencyProvider><Price {...props} /></CurrencyProvider>);
 
-// Import the mock AFTER vi.mock so we can control the return value per test
-import { useCurrency } from '@/context/CurrencyContext';
-
-/** Convenience: set up useCurrency to return a MUR context. */
-function mockMUR() {
-  useCurrency.mockReturnValue({
-    selectedCurrency: 'MUR',
-    formatPrice: (amount) => `Rs ${Math.round(amount).toLocaleString('en-US')}`,
-  });
-}
-
-/** Convenience: set up useCurrency to return a USD context. */
-function mockUSD() {
-  useCurrency.mockReturnValue({
-    selectedCurrency: 'USD',
-    formatPrice: (amount) => `$ ${(amount * 0.02104).toFixed(2)}`,
-  });
-}
-
-beforeEach(() => {
-  mockMUR();
-});
-
-afterEach(() => {
-  vi.clearAllMocks();
-});
-
-// ─────────────────────────────────────────────
-// Null / undefined guard
-// ─────────────────────────────────────────────
-describe('null / undefined amount', () => {
-  it('renders "—" for null', () => {
-    render(<Price amount={null} />);
-    expect(screen.getByText('—')).toBeInTheDocument();
+describe('Price', () => {
+  it('renders a MUR amount with the Rs symbol and thousands separator', () => {
+    renderPrice({ amount: 1250 });
+    expect(screen.getByText('Rs 1,250')).toBeInTheDocument();
   });
 
-  it('renders "—" for undefined', () => {
-    render(<Price amount={undefined} />);
-    expect(screen.getByText('—')).toBeInTheDocument();
-  });
-});
-
-// ─────────────────────────────────────────────
-// Normal rendering
-// ─────────────────────────────────────────────
-describe('normal price rendering', () => {
-  it('displays the formatted price returned by formatPrice', () => {
-    render(<Price amount={2500} />);
-    expect(screen.getByText('Rs 2,500')).toBeInTheDocument();
+  it('rounds to whole rupees — the shop does not quote cents', () => {
+    renderPrice({ amount: 1250.6 });
+    expect(screen.getByText('Rs 1,251')).toBeInTheDocument();
   });
 
-  it('passes className to the outer <span>', () => {
-    const { container } = render(<Price amount={1000} className="ip-price" />);
-    expect(container.firstChild).toHaveClass('ip-price');
+  it('renders an em dash when the amount is missing', () => {
+    const { container } = renderPrice({ amount: null });
+    expect(container.textContent).toBe('—');
   });
 
-  it('renders a <span> as the root element', () => {
-    const { container } = render(<Price amount={500} />);
-    expect(container.firstChild.tagName).toBe('SPAN');
-  });
-});
-
-// ─────────────────────────────────────────────
-// showMur prop
-// ─────────────────────────────────────────────
-describe('showMur prop', () => {
-  it('does NOT show secondary MUR amount when showMur is false (foreign currency)', () => {
-    mockUSD();
-    render(<Price amount={1000} showMur={false} />);
-    expect(screen.queryByText(/\(Rs/)).not.toBeInTheDocument();
+  it('renders an em dash for undefined rather than "Rs NaN"', () => {
+    const { container } = renderPrice({ amount: undefined });
+    expect(container.textContent).toBe('—');
   });
 
-  it('shows secondary MUR amount when showMur=true and a foreign currency is selected', () => {
-    mockUSD();
-    render(<Price amount={1000} showMur={true} />);
-    // Secondary span renders: "(Rs 1,000)"
-    expect(screen.getByText(/\(Rs/)).toBeInTheDocument();
+  it('renders Rs 0 for a free item — zero is a price, not a missing one', () => {
+    renderPrice({ amount: 0 });
+    expect(screen.getByText('Rs 0')).toBeInTheDocument();
   });
 
-  it('secondary MUR text contains the rounded amount', () => {
-    mockUSD();
-    render(<Price amount={4750} showMur={true} />);
-    // Math.round(4750) = 4750, toLocaleString() → "4,750"
-    expect(screen.getByText(/Rs 4,750/)).toBeInTheDocument();
-  });
-
-  it('does NOT show secondary MUR amount when showMur=true but MUR is already selected', () => {
-    // MUR selected — condition: showMur && selectedCurrency !== 'MUR' → false
-    render(<Price amount={1000} showMur={true} />);
-    expect(screen.queryByText(/\(Rs/)).not.toBeInTheDocument();
-  });
-
-  it('showMur defaults to false (no secondary text without explicit prop)', () => {
-    mockUSD();
-    render(<Price amount={1000} />);
-    expect(screen.queryByText(/\(Rs/)).not.toBeInTheDocument();
+  it('applies the className to the wrapping span', () => {
+    const { container } = renderPrice({ amount: 500, className: 'checkout-total' });
+    expect(container.querySelector('span.checkout-total')).toBeTruthy();
   });
 });

@@ -56,12 +56,12 @@ describe("Footer", () => {
       .toHaveAttribute("href", "tel:+23057580480");
   });
 
-  it("opens the booking modal from View clinic hours, where the hours live", () => {
+  it("states the clinic hours inline — no dialog to open", () => {
     render(<Footer />);
-    expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /View clinic hours/i }));
-    expect(screen.getByRole("dialog", { name: /book an appointment/i })).toBeTruthy();
-    expect(screen.getAllByText(/4:30 PM – 6:00 PM/).length).toBeGreaterThan(0);
+    // The booking modal no longer lists hours, so the footer must carry them.
+    expect(screen.getByText(/4:30 PM – 6:00 PM/)).toBeInTheDocument();
+    expect(screen.getByText(/Mon, Wed, Thu, Sat/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /view clinic hours/i })).toBeNull();
   });
 
   it("opens the mobile vet flow from the Care column", () => {

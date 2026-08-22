@@ -29,7 +29,6 @@ const AdminSettings = () => {
     contactEmail: "support@vitalpaws.com",
     supportPhone: "+1 (800) 555-0199",
     address: "123 Pet Lane, San Francisco, CA 94102",
-    currency: "USD",
   });
 
   // Appearance
@@ -227,23 +226,6 @@ const AdminSettings = () => {
                       setGeneral((g) => ({ ...g, supportPhone: e.target.value }))
                     }
                   />
-                </div>
-                <div className="admin-field">
-                  <label className="admin-label" htmlFor="currency">Currency</label>
-                  <Select
-                    value={general.currency}
-                    onValueChange={(v) => setGeneral((g) => ({ ...g, currency: v }))}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="USD">USD — US Dollar</SelectItem>
-                      <SelectItem value="EUR">EUR — Euro</SelectItem>
-                      <SelectItem value="GBP">GBP — British Pound</SelectItem>
-                      <SelectItem value="AUD">AUD — Australian Dollar</SelectItem>
-                    </SelectContent>
-                  </Select>
                 </div>
               </div>
 

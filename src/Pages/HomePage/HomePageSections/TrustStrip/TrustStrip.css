@@ -75,6 +75,14 @@
     gap: 0.85rem;
   }
 
+  /* nowrap was safe for "20+ Google Reviews" but not for the French
+     equivalent, which is twice as long and pushed the badge past the
+     viewport. Let it wrap once the screen is this narrow. */
+  .tstrip-badge {
+    white-space: normal;
+    text-align: center;
+  }
+
   .tstrip-badge,
   .tstrip-stat-label {
     font-size: 0.75rem;

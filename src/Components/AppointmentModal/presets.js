@@ -33,7 +33,8 @@ export const MOBILE_VET_REASONS = [
 ];
 
 const PET_TYPES = ["Dog", "Cat", "Other"];
-const CONSULTATION_DAYS = ["Monday", "Wednesday", "Thursday", "Saturday"];
+export const CONSULTATION_DAYS = ["Monday", "Wednesday", "Thursday", "Saturday"];
+export const CONSULTATION_TIME = "4:30 PM – 6:00 PM";
 
 const ownerFields = [
   { key: "ownerName", label: "Owner's Name", type: "text", placeholder: "Enter your full name", required: true },

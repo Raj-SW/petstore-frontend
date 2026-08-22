@@ -1,60 +1,53 @@
-import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { fetchRates, SUPPORTED_CURRENCIES } from '../Services/api/exchangeRatesService';
+import { createContext, useContext, useCallback, useMemo, useEffect } from 'react';
 
 const CurrencyContext = createContext(null);
 
-const LS_KEY = 'vp_selected_currency';
+/**
+ * Prices are quoted in Mauritian rupees, full stop.
+ *
+ * The multi-currency picker, live exchange rates and IP detection were all
+ * removed. This provider stays so existing consumers (Price, checkout,
+ * subscriptions) keep their contract without a sweeping refactor.
+ */
+const CURRENCY = 'MUR';
+const SYMBOL = 'Rs';
+const LEGACY_LS_KEY = 'vp_selected_currency';
 
 export const CurrencyProvider = ({ children }) => {
-  // The site quotes MUR. Without the navbar picker there is no way to change
-  // this at runtime, so it must not be guessed from locale or IP — a visitor
-  // detected as EUR would have been stuck seeing euros with no way back.
-  const [selectedCurrency, setSelectedCurrency] = useState(() => {
-    return localStorage.getItem(LS_KEY) || 'MUR';
-  });
-  const [rates, setRates] = useState({ MUR: 1 });
-  const [loading, setLoading] = useState(true);
-
+  // Left over from the old picker: a returning visitor could still have e.g.
+  // 'USD' stored, and with no picker they would be stuck seeing dollars.
   useEffect(() => {
-    fetchRates().then(r => { setRates(r); setLoading(false); });
+    try {
+      localStorage.removeItem(LEGACY_LS_KEY);
+    } catch {
+      // private mode / storage disabled — nothing to clean up
+    }
   }, []);
 
-  const setCurrency = useCallback((code) => {
-    setSelectedCurrency(code);
-    localStorage.setItem(LS_KEY, code);
-  }, []);
-
-  // Convert a MUR amount to the selected currency
+  // Amounts are already in MUR, so there is nothing to convert.
   const convert = useCallback((murAmount) => {
     if (murAmount === null || murAmount === undefined || Number.isNaN(murAmount)) return 0;
-    const rate = rates[selectedCurrency] ?? 1;
-    return murAmount * rate;
-  }, [rates, selectedCurrency]);
+    return murAmount;
+  }, []);
 
-  // Format a MUR amount as a display string in the selected currency
   const formatPrice = useCallback((murAmount) => {
     if (murAmount === null || murAmount === undefined) return '—';
-    const converted = convert(murAmount);
-    const meta = SUPPORTED_CURRENCIES.find(c => c.code === selectedCurrency);
-    const symbol = meta?.label ?? selectedCurrency;
-
     const formatted = new Intl.NumberFormat('en-US', {
-      minimumFractionDigits: selectedCurrency === 'MUR' ? 0 : 2,
-      maximumFractionDigits: selectedCurrency === 'MUR' ? 0 : 2,
-    }).format(converted);
-
-    return `${symbol} ${formatted}`;
-  }, [convert, selectedCurrency]);
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(murAmount);
+    return `${SYMBOL} ${formatted}`;
+  }, []);
 
   const contextValue = useMemo(() => ({
-    selectedCurrency,
-    setCurrency,
-    rates,
-    loading,
+    selectedCurrency: CURRENCY,
+    setCurrency: () => {},
+    rates: { [CURRENCY]: 1 },
+    loading: false,
     convert,
     formatPrice,
-    currencies: SUPPORTED_CURRENCIES,
-  }), [selectedCurrency, setCurrency, rates, loading, convert, formatPrice]);
+    currencies: [{ code: CURRENCY, label: SYMBOL, name: 'Mauritian Rupee' }],
+  }), [convert, formatPrice]);
 
   return (
     <CurrencyContext.Provider value={contextValue}>
