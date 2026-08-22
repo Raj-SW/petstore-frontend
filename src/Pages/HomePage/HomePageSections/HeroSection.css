@@ -99,11 +99,20 @@
     text-align: left;
 }
 
-/* Right spacer — transparent, pet photo shows through */
+/* Right spacer — transparent, pet photo shows through. It holds nothing and
+   is positioned, so it paints over any CTA that overflows the copy column and
+   swallows the click; ignore the pointer on it entirely. */
 .hero-right-col {
     position: relative;
     width: 30%;
     flex-shrink: 0;
+    pointer-events: none;
+}
+
+/* Keep the interactive column above the spacer regardless of source order. */
+.hero-content {
+    position: relative;
+    z-index: 1;
 }
 
 /* ── Typography ── */
